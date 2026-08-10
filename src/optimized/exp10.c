@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2021-2022 Advanced Micro Devices, Inc. All rights reserved.
+ * Copyright (C) 2021-2026 Advanced Micro Devices, Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without modification,
  * are permitted provided that the following conditions are met:
@@ -34,16 +34,16 @@
  *   exp10(x) = 10ˣ
  *   exp10(1) = 10
  *   exp10(0) = 1
- *   exp(inf) = +inf
- *   exp(-inf) = 0
- *   exp(+/-NAN) = +/- NAN
- *   
+ *   exp10(inf) = +inf
+ *   exp10(-inf) = 0
+ *   exp10(+/-NAN) = +/- NAN
  *
- *   exp10(x) overflows     
- *   if (approximately) x > log10(FLT_MAX) i.e., 38.53
- * 
+ *
+ *   exp10(x) overflows
+ *   if (approximately) x > log10(DBL_MAX) i.e., 308.25
+ *
  *   exp10(x) underflows
- *   if (approximately) x < log10(-FLT_MAX) i.e., -44.85
+ *   if (approximately) x < EXP10_ARG_MINF i.e., -323.607
  */
 
 /*
@@ -62,23 +62,23 @@
  *      n = (N * m) + j                                 --- (3)
  *
  *     From (1), (2) and (3),
- *      2^x = 2^((N*m + j + f)/N)
- *          = (2^m) * (2^(j/N)) * 2^(f/64)
- *          = (2^m) * (2^(j/N)) * e^(f*(log10(2)/N))
- *
+ *      10^x = (2^m) * (2^(j/N)) * 10^r
  *
  * 2. Table Lookup
- *      Values of (2^(j/N)) are precomputed, j = 0, 1, 2, 3 ... 63
+ *      Values of (2^(j/N)) as double-double {head, tail}, j = 0..63
  *
-  * 3. Polynomial Evaluation
- *   From (2),
- *     f = x*(64/log10(2)) - n
- *   Let,
- *     r  = f*(log10(2)/64) = x - n*(log10(2)/64)
+ * 3. Polynomial Evaluation
+ *      delta = x - n*(log10(2)/64 head/tail)   (base-10 units, |delta| <= log10(2)/128)
+ *      10^delta = 1 + delta*P(delta);  qv = delta*P(delta) = 10^delta - 1
+ *      P is a degree-5 minimax of 10^delta with c0=1 fixed, c1..c5 fitted by the minimax
+ *      (near ln10^k/k!, not equal to those Taylor terms).
  *
- * 4. Reconstruction
- *      Thus,
- *        10^x = (2^m) * (2^(j/64)) * 10^r
+ * 4. Reconstruction (integer exp-add on normal path)
+ *      res = head + fma(head, qv, tail);  y = asdouble(exp_delta + asuint64(res))
+ *      Fused edge gate: subnormal (m <= -1022) via 2^(m+200)*2^-200;
+ *      top (m >= 1023) via 2^(m-200)*2^+200.
+ *      Fast +HUGE integer n for all inputs that reach the kernel (including
+ *      |x| >= 307 inside the finite range).
  *
  */
 
@@ -89,93 +89,72 @@
 #include <libm/typehelper.h>
 #include <libm/amd_funcs_internal.h>
 #include <libm/compiler.h>
-#include <libm/alm_special.h>
+#include <libm/poly.h>
 
-struct exp_table {
-  double main, head, tail;
+struct exp10_tbl {
+    double head, tail;
 };
 
-#define EXP10_N 6
+#define EXP10_N 6                   /* table size = 2^N = 64; n = 64*m + j */
 #define ALM_EXP10_TBL_SZ  (1 << EXP10_N)
+#define EXP10_HUGE_BITS   0x4338000000000000ULL
+#define EXP10_DENORM_SPLIT  200
 
 static const struct {
-        double           sixtyfour_by_log2_base10, one_by_tbl_sz;
-        double           ln10, log2_bas10_by_64_h;
-        double           huge, log2_bas10_by_64_t;
-        double ALIGN(16) poly[8];
-        struct exp_table table[ALM_EXP10_TBL_SZ];
+        double           sixtyfour_by_log2_base10;
+        double           log2_base10_by_64_h, huge, log2_base10_by_64_t;
+        double ALIGN(16) poly[5];
+        struct exp10_tbl table[ALM_EXP10_TBL_SZ];
 } exp10_data = {
-#if EXP10_N == 7
-        .one_by_tbl_sz     = 0x1.0p-7,
-#elif EXP10_N == 6
-        .one_by_tbl_sz     = 0x1.0p-6,
-#else
-#error "EXP2_N not defined"
-#endif
-  .sixtyfour_by_log2_base10 = 2.12603398072791179629348334856E2,
+  .sixtyfour_by_log2_base10 = 0x1.a934f0979a371p+7,
   .huge = 0x1.8p+52,
-  .log2_bas10_by_64_h = -4.70359367318451404571533203125E-3,
-  .log2_bas10_by_64_t = -9.06519212949933755076654542886E-12,
-  .ln10               = 2.30258509299404590109361379291E0,
-        /*
-         * Polynomial constants, 1/x! (reciprocal of factorial(x))
-         * To make better use of cache line, we dont store 0! and 1!
-         */
-        .poly = { /* skip for 0! and 1! */
-                0x1.0000000000000p-1,   /* 1/2! = 1/2    */
-                0x1.5555555555555p-3,   /* 1/3! = 1/6    */
-                0x1.5555555555555p-5,   /* 1/4! = 1/24   */
-                0x1.1111111111111p-7 ,  /* 1/5! = 1/120  */
-                0x1.6c16c16c16c17p-10,  /* 1/6! = 1/720  */
-                0x1.a01a01a01a01ap-13,  /* 1/7! = 1/5040 */
-                0x1.a01a01a01a01ap-16,  /* 1/8! = 1/40320*/
-                0x1.71de3a556c734p-19,  /* 1/9! = 1/322880*/
-
+  .log2_base10_by_64_h = -0x1.344135p-8,
+  .log2_base10_by_64_t = -0x1.3ef3fde623e25p-37,
+        /* Degree-5 minimax of 10^r on |r| <= log10(2)/128:
+         *   10^r = 1 + r*(c1 + c2 r + c3 r^2 + c4 r^3 + c5 r^4)
+         * c0=1 fixed; c1..c5 fitted by the minimax.  Near ln10^k/k!, not exact. */
+        .poly = {
+                0x1.26bb1bbb55515p1,   /* c1 ~ ln10          */
+                0x1.53524c73cd267p1,   /* c2 ~ ln10^2/2      */
+                0x1.0470591e38808p1,   /* c3 ~ ln10^3/6      */
+                0x1.2bd77b604db7bp0,   /* c4 ~ ln10^4/24     */
+                0x1.142709cd6a95dp-1,  /* c5 ~ ln10^5/120    */
         },
 
         .table = {
 #if EXP10_N == 6
-#include "data/_exp_tbl_64_interleaved.data"
-
-#elif EXP10_N == 7
-#include "data/_exp_tbl_128_interleaved.data"
+#include "data/_exp_tbl_64_2field.data"
 #endif
         },
 };
 
-/* C1 = 1! = 1 */
-#define C2  exp10_data.poly[0]
-#define C3  exp10_data.poly[1]
-#define C4  exp10_data.poly[2]
-#define C5  exp10_data.poly[3]
-#define C6  exp10_data.poly[4]
-#define C7  exp10_data.poly[5]
-#define C8  exp10_data.poly[6]
+#define T10_C0  exp10_data.poly[0]
+#define T10_C1  exp10_data.poly[1]
+#define T10_C2  exp10_data.poly[2]
+#define T10_C3  exp10_data.poly[3]
+#define T10_C4  exp10_data.poly[4]
 
-#define ALM_EXP10_TBL_SZ            (1 << EXP10_N)
 #define ALM_EXP10_SHIFT             exp10_data.huge
-#define ALM_LOG2_BASE10_BY_64_HEAD  exp10_data.log2_bas10_by_64_h
-#define ALM_LOG2_BASE10_BY_64_TAIL  exp10_data.log2_bas10_by_64_t
+#define ALM_LOG2_BASE10_BY_64_HEAD  exp10_data.log2_base10_by_64_h
+#define ALM_LOG2_BASE10_BY_64_TAIL  exp10_data.log2_base10_by_64_t
 #define SIXTYFOUR_BY_LOG2_BASE10    exp10_data.sixtyfour_by_log2_base10
 #define ALM_EXP10_TBL_DATA          exp10_data.table
 
 #define ARG_MAX         0x4073300000000000U
 #define ARG_MIN         0x3c00000000000000U
-#define EXP10_ARG_MINF  -3.23306215343115809446317143738E2
-#define EXP10_ARG_MAXF  3.0825471555991674676988623105E2
-#define ALM_EXP10_LN2   exp10_data.ln10
+#define EXP10_ARG_MINF  -0x1.439b746e36b52p+8 /* log10(2^-1075): 10^x rounds to +0 */
+#define EXP10_ARG_MAXF  0x1.34413509f79ffp+8
 
 static inline uint32_t top12(double x)
 {
     return (uint32_t)(asuint64(x) >> 52);
 }
 
-
 double
 ALM_PROTO_OPT(exp10)(double x) {
 
-    double_t  q, dn, r, y;
-    int64_t n, j, m;
+    double_t  q, dn, r, qv, th, tl, poly, res;
+    int64_t n, j, mexp;
     uint32_t exponent;
 
     uint64_t ux = asuint64(x);
@@ -187,16 +166,12 @@ ALM_PROTO_OPT(exp10)(double x) {
         if (exponent - top12(0x1p-54) >= 0x80000000)
             return 1.0;
 
-        if (x != x)  {/* check if x is a NAN */
+        if (x != x) {
 
-            if((ux & QNANBITPATT_DP64) == QNANBITPATT_DP64) {
-
+            if((ux & QNANBITPATT_DP64) == QNANBITPATT_DP64)
                 return x;
 
-            }
-
-            return  alm_exp_special(asdouble(QNANBITPATT_DP64), ALM_E_IN_X_NAN);
-
+            return alm_exp_special(asdouble(QNANBITPATT_DP64), ALM_E_IN_X_NAN);
         }
 
         if(ux == PINFBITPATT_DP64)
@@ -205,83 +180,61 @@ ALM_PROTO_OPT(exp10)(double x) {
         if(ux == NINFBITPATT_DP64)
             return 0.0;
 
-        if(x >= EXP10_ARG_MAXF) {
+        if(x >= EXP10_ARG_MAXF)
+            return alm_exp_special(asdouble(PINFBITPATT_DP64), ALM_E_IN_X_INF);
 
-            return  alm_exp_special(asdouble(PINFBITPATT_DP64), ALM_E_IN_X_INF);
-
-        }
-
-        if (x <= EXP10_ARG_MINF) {
-
+        /* Flush to +0 only below log10(2^-1075); above this the kernel may
+         * return the min subnormal (0x1). */
+        if (x < EXP10_ARG_MINF)
             return alm_exp_special(0.0, ALM_E_IN_X_ZERO);
 
-        }
-        /* flag de-normals to process at the end */
-        exponent = 0xfff;
-
-        /*Avoid FAST INTEGER CONVERSION for potential denormal outputs */
-
-        q = x * SIXTYFOUR_BY_LOG2_BASE10;
-
-        n = cast_double_to_i64(q);
-
-        dn = cast_i64_to_double(n);
-
-    }
-    else {
-
-        q = x * SIXTYFOUR_BY_LOG2_BASE10;
-
-        q += ALM_EXP10_SHIFT;
-
-        n = (int64_t)asuint64(q);
-
-        dn = q - ALM_EXP10_SHIFT;
-
+        /* |x| >= 307 but still finite: fall through to fast +HUGE kernel */
     }
 
-    r = x + dn * ALM_LOG2_BASE10_BY_64_HEAD + dn * ALM_LOG2_BASE10_BY_64_TAIL;
+    q = x * SIXTYFOUR_BY_LOG2_BASE10;
+    q += ALM_EXP10_SHIFT;
+    n = (int64_t)(asuint64(q) - EXP10_HUGE_BITS);
+    dn = q - ALM_EXP10_SHIFT;
 
-    r *= ALM_EXP10_LN2;
+    r = _LIBM_POLY_FMA(dn, ALM_LOG2_BASE10_BY_64_TAIL,
+           _LIBM_POLY_FMA(dn, ALM_LOG2_BASE10_BY_64_HEAD, x));
 
-    /* table index, for lookup, truncated */
     j = n & (ALM_EXP10_TBL_SZ - 1);
+    mexp = n >> EXP10_N;
 
-    /*
-     * (n-j) / TABLE_SIZE, TABLE_SIZE = 1<<N
-     *    and finally
-     * m = m << 52
-     */
-    m = (n - j) << (52 - EXP10_N);
+    poly = POLY_EVAL_5_FMA(r, T10_C0, T10_C1, T10_C2, T10_C3, T10_C4);
+    qv = r * poly;
 
-    /* q = r + r*r*(1/2.0 + r*(1/6.0+ r*(1/24.0 + r*(1/120.0 + r*(1/720)))); */
-    q = r * (1.0 + r * (C2 + r * (C3 + r * (C4 + r * (C5 + r * C6)))));
+    const struct exp10_tbl *tbl =
+        &((const struct exp10_tbl *)ALM_EXP10_TBL_DATA)[j];
+    th = tbl->head;
+    tl = tbl->tail;
 
-    /* f(j)*q + f1 + f2 */
-    const struct exp_table *tbl = &((const struct exp_table*)ALM_EXP10_TBL_DATA)[j];
+    /* fused edge gate: subnormal (mexp <= -1022) or top (mexp >= 1023) */
+    if (unlikely((uint64_t)(mexp + 1021) >= 2044U)) {
 
-    q = q * tbl->main + tbl->head + tbl->tail;
+        if (mexp <= -1022) { /* subnormal: scale by 2^(m+200) then 2^-200 */
+            double s1 = asdouble((uint64_t)(mexp + EXPBIAS_DP64 + EXP10_DENORM_SPLIT)
+                                 << EXPSHIFTBITS_DP64);
+            const double s2 = 0x1p-200;
+            double H = th * s1;
+            double L = tl * s1;
 
-    /* Processing denormals */
-    if (unlikely(exponent == 0xfff)) {
+            return (H + _LIBM_POLY_FMA(H, qv, L)) * s2;
+        }
 
-        int64_t m1 = (int64_t)(n >> EXP10_N);
+        { /* overflow: scale by 2^(m-200) then 2^+200 */
+            double s1 = asdouble((uint64_t)(mexp - EXP10_DENORM_SPLIT + EXPBIAS_DP64)
+                                 << EXPSHIFTBITS_DP64);
+            const double s2 = 0x1p+200;
+            double H = th * s1;
+            double L = tl * s1;
 
-        if (m1 <= -1022)
-            if (m1 < -1022 || q < 1.0) {
-                /* Process true de-normals */
-                m1 += 1074;
-
-                flt64_t tmp = {.u = (1ULL << (uint8_t)m1) };
-
-                y = q * tmp.d;
-
-                return y;
-            }
+            return (H + _LIBM_POLY_FMA(H, qv, L)) * s2;
+        }
     }
 
-    y = asdouble((uint64_t)m + asuint64(q));
+    res = th + _LIBM_POLY_FMA(th, qv, tl);
 
-    return y;
-
+    return asdouble(((uint64_t)(n - j) << (52 - EXP10_N)) + asuint64(res));
 }

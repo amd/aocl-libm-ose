@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025, Advanced Micro Devices. All rights reserved.
+ * Copyright (C) 2025-2026, Advanced Micro Devices. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without modification,
  * are permitted provided that the following conditions are met:
@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <iostream>
 #include <cstring>
 #include <map>
@@ -34,6 +35,7 @@
 #include "alm_test.h"
 #include "api_template.h"
 #include "console_report.h"
+#include "libm_yaml.h"
 #include <string>
 
 // Helper to uppercase a string
@@ -46,6 +48,16 @@ static std::string to_upper(std::string s)
     return s;
 }
 
+static bool is_test_type(const std::string &s)
+{
+    return s == "CONF" || s == "ACCU" || s == "PERF";
+}
+
+static bool starts_with(const std::string &s, const std::string &prefix)
+{
+    return s.size() >= prefix.size() && s.compare(0, prefix.size(), prefix) == 0;
+}
+
 /*
  * print_usage:
  * Prints usage instructions for the program.
@@ -54,9 +66,8 @@ void print_usage(const char *program_name)
 {
     std::cerr << "Usage: " << program_name
               << " <shim_shared_library> <yaml_file>"
-              << " [API] [TEST_TYPE]"
-              << " [--type|-t <test_type>] [--perf-mode <mode>]"
-              << " [--verbose-mode]" << std::endl;
+              << " [--api=<api>] [--type=<test_type>]"
+              << " [--perf_mode=<mode>] [--verbose-mode]" << std::endl;
     std::cerr << "Description:\n"
               << "  This program loads shared libraries and "
               << "executes specified functions.\n"
@@ -65,32 +76,128 @@ void print_usage(const char *program_name)
               << "shared library.\n"
               << "    <yaml_file>              Path to the YAML "
               << "configuration file.\n"
-              << "    [API]                    Optional filter to one function "
-              << "(e.g. acos).\n"
-              << "                             With master.yml, the next "
-              << "positional arg may be API or TEST_TYPE.\n"
-              << "    [TEST_TYPE]              Optional filter: conf, accu, or "
-              << "perf\n"
-              << "                             (case-insensitive). Use alone or "
-              << "after API.\n"
-              << "    [--type|-t <test_type>]  Force accuracy (accu) or "
-              << "performance (perf) mode.\n"
-              << "    [--perf-mode <mode>]     Performance measurement mode:\n"
+              << "    [--api=<api>]            Filter to one function "
+              << "(e.g. --api=acos).\n"
+              << "    [--type=<test_type>]     Filter: conf, accu, or "
+              << "perf (case-insensitive).\n"
+              << "    [--perf_mode=<mode>]     Performance measurement mode:\n"
               << "                             'throughput' (default),\n"
               << "                             'latency'.\n"
               << "    [--verbose-mode]         Also write per-test YAML files to the\n"
               << "                             configured results directory.\n"
+              << "  Options with values use --name=value form only.\n"
               << "  Output:\n"
-              << "    Summary tables are printed to the console and written as HTML\n"
-              << "    under build/libm_testsuite_reports/ (default:\n"
-              << "    almbench_default_console.html; with --verbose-mode:\n"
-              << "    almbench_verbose_mode.html).\n"
+              << "    Summary tables are printed to the console and written as HTML.\n"
+              << "    The absolute HTML report path is printed at the end of the run.\n"
+              << "    Reports are written under build/libm_testsuite_reports/\n"
+              << "    (almbench_default_console.html, or almbench_verbose_mode.html\n"
+              << "    with --verbose-mode).\n"
               << "  Note:\n"
               << "    The reference library is automatically loaded "
               << "at build time." << std::endl;
 }
 
-void set_api_filter(const std::string& api);
+/*
+ * apply_api / apply_type / apply_perf_mode:
+ * Validate and store one --name=value option. process_libm() sets each test's
+ * mode from the YAML test_type, so --type only filters the include list.
+ */
+static bool apply_api(const std::string &value, BenchArgs &)
+{
+    set_api_filter(value);
+    return true;
+}
+
+static bool apply_type(const std::string &value, BenchArgs &)
+{
+    const std::string t = to_upper(value);
+    if (!is_test_type(t)) {
+        return false;
+    }
+    set_type_filter(t);
+    return true;
+}
+
+static bool apply_perf_mode(const std::string &value, BenchArgs &bench_args)
+{
+    const std::string m = to_upper(value);
+    if (m == "LATENCY") {
+        bench_args.perf_mode = PerfMode::E_LATENCY;
+        return true;
+    }
+    if (m == "THROUGHPUT") {
+        bench_args.perf_mode = PerfMode::E_THROUGHPUT;
+        return true;
+    }
+    return false;
+}
+
+struct ValueOption {
+    const char *name;   /* --<name>=<value> */
+    const char *alias;  /* legacy spelling, rejected with a hint */
+    const char *values; /* shown in error messages */
+    bool (*apply)(const std::string &, BenchArgs &);
+};
+
+static const ValueOption kValueOptions[] = {
+    {"api",       nullptr,       "<api>",                apply_api},
+    {"type",      "-t",          "<conf|accu|perf>",     apply_type},
+    {"perf_mode", "--perf-mode", "<throughput|latency>", apply_perf_mode},
+};
+
+/*
+ * parse_cli_options:
+ * Parses optional --name=value flags after the two required positional paths.
+ */
+static bool parse_cli_options(int argc, char *argv[], BenchArgs &bench_args)
+{
+    for (int i = 3; i < argc; ++i) {
+        const std::string arg = argv[i];
+        if (arg == "--verbose-mode") {
+            set_verbose_mode(true);
+            continue;
+        }
+
+        const ValueOption *opt = nullptr;
+        for (const auto &o : kValueOptions) {
+            const std::string flag = std::string("--") + o.name;
+            const bool legacy = arg == flag ||
+                (o.alias && (arg == o.alias ||
+                             starts_with(arg, std::string(o.alias) + "=")));
+            if (legacy) {
+                std::cerr << "Error: use " << flag << "=" << o.values << ".\n";
+                return false;
+            }
+            if (starts_with(arg, flag + "=")) {
+                opt = &o;
+                break;
+            }
+        }
+
+        if (opt) {
+            const std::string value = arg.substr(std::strlen(opt->name) + 3);
+            if (value.empty() || !opt->apply(value, bench_args)) {
+                std::cerr << "Error: invalid --" << opt->name << "='" << value
+                          << "'. Use --" << opt->name << "=" << opt->values
+                          << ".\n";
+                return false;
+            }
+            std::fprintf(stderr, "[%s] %s filter: %s\n", argv[0], opt->name,
+                         value.c_str());
+            continue;
+        }
+
+        if (!arg.empty() && arg[0] != '-') {
+            std::cerr << "Error: positional arguments are not supported. Use --"
+                      << (is_test_type(to_upper(arg)) ? "type" : "api") << "="
+                      << arg << ".\n";
+        } else {
+            std::cerr << "Error: unknown option '" << arg << "'.\n";
+        }
+        return false;
+    }
+    return true;
+}
 
 /*
  * main:
@@ -107,102 +214,18 @@ int main(int argc, char *argv[])
     std::string shimlib   = std::string(argv[1]);
     std::string yaml_file = std::string(argv[2]);
 
-    std::string api_name; // optional
-
     // Force stderr to be unbuffered for immediate visibility
     setvbuf(stderr, nullptr, _IONBF, 0);
     std::fprintf(stderr, "[%s] starting. argc=%d\n", argv[0], argc);
     BenchArgs bench_args;
 
-    // Auto-detect test_mode from yaml filename if not explicitly set
-    if (yaml_file.find("_perf.yml") != std::string::npos) {
-        bench_args.test_mode = TestMode::E_PERFORMANCE;
-        std::fprintf(stderr,
-            "[%s] Auto-detected PERFORMANCE mode "
-            "from filename\n", argv[0]);
-    } else if (yaml_file.find("_accu.yml") != std::string::npos) {
-        bench_args.test_mode = TestMode::E_ACCURACY;
-        std::fprintf(stderr,
-            "[%s] Auto-detected ACCURACY mode "
-            "from filename\n", argv[0]);
-    } else if (yaml_file.find("_conf.yml") != std::string::npos) {
-        bench_args.test_mode = TestMode::E_ACCURACY;
-        std::fprintf(stderr,
-            "[%s] Auto-detected ACCURACY mode "
-            "from filename (conf)\n", argv[0]);
-    }
-
- // Arg3 may be API or TYPE (case-insensitive for type)
-    if (argc >= 4 && std::strlen(argv[3]) > 0 && argv[3][0] != '-') {
-        std::string t3 = to_upper(argv[3]);
-        if (t3 == "CONF" || t3 == "ACCU" || t3 == "PERF") {
-            set_type_filter(t3);
-            set_api_filter("");  // no API filter when type only
-            std::fprintf(stderr,
-                "[%s] TYPE filter: %s\n", argv[0], t3.c_str());
-            // Set test_mode based on type filter
-            if (t3 == "PERF")
-                bench_args.test_mode = TestMode::E_PERFORMANCE;
-            else if (t3 == "ACCU")
-                bench_args.test_mode = TestMode::E_ACCURACY;
-        } else {
-            set_api_filter(argv[3]);
-            std::fprintf(stderr,
-                "[%s] API filter: %s\n", argv[0], argv[3]);
-        }
-    }
-
-    // Arg4 is TYPE when both API and TYPE are provided
-    if (argc >= 5 && std::strlen(argv[4]) > 0 && argv[4][0] != '-') {
-        std::string t4 = to_upper(argv[4]);
-        if (t4 == "CONF" || t4 == "ACCU" || t4 == "PERF") {
-            set_type_filter(t4);
-            std::fprintf(stderr,
-                "[%s] TYPE filter: %s\n", argv[0], t4.c_str());
-            // Set test_mode based on type filter
-            if (t4 == "PERF")
-                bench_args.test_mode = TestMode::E_PERFORMANCE;
-            else if (t4 == "ACCU")
-                bench_args.test_mode = TestMode::E_ACCURACY;
-        } else {
-            std::fprintf(stderr,
-                "[%s] Warning: unknown type arg: %s "
-                "(ignored)\n", argv[0], argv[4]);
-        }
+    if (!parse_cli_options(argc, argv, bench_args)) {
+        print_usage(argv[0]);
+        return 1;
     }
 
     std::string reflib    = REF_LIB;  // Use the hardcoded reference library
     struct AlmLibs almlibs = {};
-
-    /* Parse optional arguments */
-    for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--type") == 0 ||
-            std::strcmp(argv[i], "-t") == 0) {
-            if (i + 1 < argc) {
-                std::string test_type = argv[++i];
-                if (test_type == "perf") {
-                    bench_args.test_mode = TestMode::E_PERFORMANCE;
-                } else {
-                    bench_args.test_mode = TestMode::E_ACCURACY;
-                }
-            }
-        } else if (std::strcmp(argv[i], "--perf-mode") == 0) {
-            if (i + 1 < argc) {
-                std::string mode_str = argv[++i];
-                if (mode_str == "latency") {
-                    bench_args.perf_mode = PerfMode::E_LATENCY;
-                } else if (mode_str == "throughput") {
-                    bench_args.perf_mode = PerfMode::E_THROUGHPUT;
-                } else {
-                    std::cerr << "Warning: Unknown perf-mode '" << mode_str 
-                            << "', using throughput\n";
-                    bench_args.perf_mode = PerfMode::E_THROUGHPUT;
-                }
-            }
-        } else if (std::strcmp(argv[i], "--verbose-mode") == 0) {
-            set_verbose_mode(true);
-        }
-    }
 
     /* Load shim shared library */
     DL_HANDLE pshimobj = DL_LOAD(shimlib.c_str());
@@ -244,11 +267,21 @@ int main(int argc, char *argv[])
     almlibs.pshimlib = pshimobj;
     almlibs.preflib  = prefobj;
 
-    // ...existing code...
     std::fprintf(stderr, "[%s] reading YAML: %s\n", argv[0], yaml_file.c_str());
 
     /* Read YAML file and populate test parameters */
-    read_yaml_file(yaml_file, params);
+    if (read_yaml_file(yaml_file, params) != 0) {
+        std::cerr << "Error reading YAML file: " << yaml_file << std::endl;
+        DL_CLOSE(pshimobj);
+        DL_CLOSE(prefobj);
+        return 1;
+    }
+    if (params.empty()) {
+        std::cerr << "Error: no tests loaded from " << yaml_file << std::endl;
+        DL_CLOSE(pshimobj);
+        DL_CLOSE(prefobj);
+        return 1;
+    }
 
     /* Execute tests using loaded libraries */
     process_libm(&almlibs, params, bench_args);

@@ -26,6 +26,7 @@
  */
 
 #include <yaml-cpp/yaml.h>
+#include <algorithm>
 #include <filesystem>
 #include <cctype>
 #include "alm_test.h"
@@ -36,7 +37,7 @@
 
 // Global filters (empty = no filter)
 static std::string g_api_filter;
-static std::string g_type_filter; // "UT", "VT", "PERF" or empty
+static std::string g_type_filter; // "CONF", "ACCU", "PERF" or empty
 
 /*
  * Keys that inherit Common → File → test_set → Test.
@@ -136,12 +137,10 @@ void set_api_filter(const std::string& api)
 
 void set_type_filter(const std::string& type)
 {
-    if (type == "CONF" || type == "ACCU" || type == "PERF" ||
-        type == "conf" || type == "accu" || type == "perf")
-        g_type_filter = type;
-    else
-        g_type_filter.clear();
+    // Caller (main.cc apply_type) validates and upper-cases the value.
+    g_type_filter = type;
 }
+
 // Utility: first path segment equals API (acos/..., tanh/...)
 static bool firstSegmentEquals(const std::string& rel, const std::string& api) {
     if (api.empty()) return true;
@@ -684,7 +683,7 @@ static bool typeMatches(const std::string& path) {
 }
 
 static int handle_includes(const std::string &filename, std::vector<struct YamlInputs> &params,
-                           const YAML::Node &suite_common_in)
+                           const YAML::Node &suite_common_in, bool top_level = false)
 {
     try {
         std::fprintf(stderr, "[yaml_read] open: %s\n", filename.c_str());
@@ -723,7 +722,7 @@ static int handle_includes(const std::string &filename, std::vector<struct YamlI
 
                 const std::string full = full_include_path.string();
 
-                // Apply type filter (UT/VT/PERF by filename suffix)
+                // Apply type filter (CONF/ACCU/PERF by filename suffix)
                 if (!typeMatches(full)) {
                     std::fprintf(stderr, "  [yaml_read] skip by TYPE filter=%s: %s\n",
                                  g_type_filter.c_str(), full.c_str());
@@ -817,6 +816,11 @@ static int handle_includes(const std::string &filename, std::vector<struct YamlI
         }
 
         // Case 3: test file
+        if (top_level && (!g_api_filter.empty() || !g_type_filter.empty())) {
+            std::fprintf(stderr,
+                "[yaml_read] Warning: --api/--type apply to master/include "
+                "YAMLs only; ignored for %s\n", filename.c_str());
+        }
         const char* kind = classify_test_file(filename);
         std::fprintf(stderr, "[yaml_read] Processing test file (%s): %s\n", kind, filename.c_str());
         int rc = parse_yaml_content(config, params, suite_common);
@@ -837,5 +841,5 @@ static int handle_includes(const std::string &filename, std::vector<struct YamlI
  */
 int read_yaml_file(const std::string &filename, std::vector<struct YamlInputs> &params)
 {
-    return handle_includes(filename, params, YAML::Node());
+    return handle_includes(filename, params, YAML::Node(), true);
 }

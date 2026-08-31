@@ -193,6 +193,22 @@ if(WIN32 AND NOT YAML_SHARED_LIBS)
     target_compile_definitions(${EXE_NAME} PRIVATE YAML_CPP_STATIC_DEFINE)
 endif()
 
+# Multi-config generators (Visual Studio) place the binary under a per-config subdir.
+message(STATUS "LibM Testsuite binaries:")
+get_property(_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(_is_multi_config)
+    foreach(_cfg IN LISTS CMAKE_CONFIGURATION_TYPES)
+        message(STATUS "  ${EXE_NAME}.x (${_cfg})  ${CMAKE_CURRENT_BINARY_DIR}/${_cfg}/${EXE_NAME}.x")
+    endforeach()
+else()
+    message(STATUS "  ${EXE_NAME}.x  ${CMAKE_CURRENT_BINARY_DIR}/${EXE_NAME}.x")
+endif()
+foreach(_shim IN ITEMS AMD GLIBC MKL)
+    if(DEFINED SHIM${_shim}_PATH)
+        message(STATUS "  ${SHIM${_shim}_LIB}  ${SHIM${_shim}_PATH}")
+    endif()
+endforeach()
+
 add_custom_target(${EXE_NAME}-distclean
     COMMAND ${CMAKE_MAKE_PROGRAM} clean
     COMMAND ${CMAKE_COMMAND} -E remove ${CMAKE_BINARY_DIR}/CMakeCache.txt

@@ -185,7 +185,7 @@ struct TestMetadata {
           threshold(0.0) {}
 };
 
-// Configure optional filters from main.cc
+// Configure optional filters from CLI (--api=<api>, --type=<conf|accu|perf>)
 void set_api_filter(const std::string& api);
 void set_type_filter(const std::string& type);
 

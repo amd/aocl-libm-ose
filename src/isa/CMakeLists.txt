@@ -29,7 +29,7 @@ set(ISA_INCLUDE ${INCLUDE_PATHS} "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 get_isa_flag( isaflag )
 
-set(ISA_FLAGS ${isaflag} ${ASAN_FLAGS} ${COVERAGE_FLAGS})
+set(ISA_CFLAGS ${LIBMCFLAGS} ${vecflag})
 
 add_subdirectory(avx)
 # add avxsrcs object library to libmobj
@@ -61,7 +61,6 @@ set(ISA_INCLUDES
     ${INCLUDE_PATHS}
 )
 
-set(ISA_CFLAGS ${LIBMCFLAGS} ${vecflag})
 set(ISA_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/x86_isa.h)
 
 # clang-cl counts GCC-style -include as an extra input and rejects /Fo; use /FI like MSVC.

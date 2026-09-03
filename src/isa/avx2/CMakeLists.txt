@@ -47,7 +47,7 @@ target_include_directories(avx2srcs
                                    ${${PROJECT_PREFIX}_SDK_INCLUDES}
                            PRIVATE ${${PROJECT_PREFIX}_PRIVATE_INCLUDES}
                                    ${AVX2_INCLUDE})
-target_compile_options(avx2srcs PRIVATE ${ISA_FLAGS} ${fmaflag})
+target_compile_options(avx2srcs PRIVATE ${ISA_CFLAGS} ${isaflag} ${fmaflag})
 # These naked kernels are direct ports of hand-written asm that had no CET
 # endbr64 landing pad; -fcf-protection=none matches the asm and drops the
 # per-call endbr64 (measurable on tiny hot kernels such as vrd2_exp10).

@@ -51,7 +51,9 @@ incpaths = [
 isa_flags = [ ]
 
 if e['HOST_OS'] != 'win32':
-    isa_flags.extend(['-Wall', '-W', '-fPIC'])
+    # Match CMake avxsrcs: ISA_CFLAGS + -mavx (isaflag/-DAVX_XOP is unused).
+    isa_flags.extend(['-Wall', '-W', '-fPIC', '-O3', '-flax-vector-conversions',
+                      '-mavx'])
 
 e.Append(
     CPPPATH = incpaths,

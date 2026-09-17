@@ -137,6 +137,11 @@ for d in subdirs:
 lib_excludes = ['alm_env.c']
 lib_srcs = Glob('*.[c]', exclude=lib_excludes)
 
+# CMake src OBJECT library: LIBMCFLAGS then PRIVATE -O1. Apply after the
+# subdir loop so iface/optimized/arch/isa/ref keep their own -O*.
+if e['HOST_OS'] != 'win32':
+    almenv.Append(CFLAGS=['-O1'])
+
 alm_objs += almenv.StaticObject(lib_srcs)
 
 if e['HOST_OS'] != 'win32':

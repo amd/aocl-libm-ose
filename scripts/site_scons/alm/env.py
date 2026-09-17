@@ -313,6 +313,13 @@ class AlmEnvironment(object):
 
         self.compiler.Update(self.env)
 
+        # Rewrite __FILE__ (and similar) to paths relative to the source root.
+        if self.env['HOST_OS'] != 'win32':
+            srcdir = self.env.Dir('#').abspath
+            if not srcdir.endswith(os.sep):
+                srcdir += os.sep
+            self.env.Append(CCFLAGS=['-fmacro-prefix-map=%s=.' % srcdir])
+
         self.__configure_builddir()
 
         self.check = AlmChecker(self)

@@ -118,10 +118,10 @@ print("Using internal utils module for CPU detection")
 utils_objs, utils_inc = SConscript('#src/utils/SConscript',
                                    exports = {'env': almenv},
                                    duplicate = 0)
-alm_objs += utils_objs
 almenv.Append(CPPPATH=[utils_inc])
 
-subdirs = ['isa', 'optimized', 'iface', 'arch', 'ref']
+# Follow same append order as CMake libmobj: optimized, isa, iface, arch, ref, utils, src.
+subdirs = ['optimized', 'isa', 'iface', 'arch', 'ref']
 for d in subdirs:
     denv = almenv.Clone()
     sdir = joinpath(denv['CWD'], d)
@@ -133,6 +133,8 @@ for d in subdirs:
                 duplicate = 0,
                             src_dir = sdir,
                             variant_dir = joinpath(builddir, '%s'%d))
+
+alm_objs += utils_objs
 
 lib_excludes = ['alm_env.c']
 lib_srcs = Glob('*.[c]', exclude=lib_excludes)

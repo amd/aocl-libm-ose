@@ -49,15 +49,15 @@ source = [
 common = [
     'exp_tables.c',
     'log_tables.c',
-    'pow_data.c',
     'sincos_tbl.c',
     'tanf_tbl.c',
+    'pow_data.c',
     'sinh_data.c',
     'vec/alm_special.c',
 ]
 
-source += Glob('data/*.c')
 source += common
+source += Glob('data/*.c')
 
 objs = e.StaticObject(source)
 

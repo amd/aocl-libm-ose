@@ -81,7 +81,8 @@ if e['HOST_OS'] != 'win32':
     # this the shared object has entry point 0x0 and running ./libalmfast.so
     # jumps into the ELF header and segfaults.
     eso = e.Clone()
-    eso.Append(LINKFLAGS = ['-Wl,-ealm_main', '-Wl,-z,noexecstack'])
+    eso.Append(LINKFLAGS = ['-Wl,-ealm_main', '-Wl,-z,noexecstack',
+                            '-Wl,-soname,libalmfast.so'])
     alm_main_obj = eso.SharedObject(target='alm_main', source=joinpath('#src', 'alm_main.c'))
     almfastso = eso.SharedLibrary('almfast', fast_objs + alm_main_obj)
 else:

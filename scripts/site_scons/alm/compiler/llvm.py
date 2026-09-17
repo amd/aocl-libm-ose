@@ -40,11 +40,6 @@ class LLVM(Compiler):
             self.SetCmd('clang')
             self.SetCxxCmd('clang++')
 
-        if os.name == "posix":
-            common_ld_flags = ['-fuse-ld=ld']
-        else:
-            common_ld_flags = []
-
         # NOTE: -ffp-contract is applied uniformly (gcc + llvm)
         self.compile_flags_release += [
                 # '-Ofast',
@@ -52,9 +47,6 @@ class LLVM(Compiler):
                 # '-funsafe-loop-optimizations',
                 # '-flto=4',
             ]
-
-        self.link_flags_debug += common_ld_flags
-        self.link_flags_release += common_ld_flags
 
         super(LLVM, self).Setup()
 

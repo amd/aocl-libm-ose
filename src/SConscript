@@ -97,7 +97,9 @@ alm_objs = []
 almenv = e.Clone()
 
 if e['HOST_OS'] != 'win32':
-    __linkflags = ['-Wl,-ealm_main', '-Wl,-z,noexecstack']
+    # ELF link policy matches CMake: entry, noexecstack, soname, dynamic libc.
+    __linkflags = ['-Wl,-ealm_main', '-Wl,-z,noexecstack',
+                   '-Wl,-soname,libalm.so', '-Wl,-Bdynamic']
     __libs = ['c']
 
     if use_asan == 1:

@@ -202,8 +202,11 @@ if(WIN32)
     endif()
 
     # Use AT&T assembly syntax on Windows (required for Clang 19+ compatibility)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -masm=att")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -masm=att")
+    if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} /clang:-masm=att")
+    else()
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -masm=att")
+    endif()
 
     # Normalize /GS for bit-identical output; C/C++ only so the assembler
     # is unaffected. Gated on MSVC (satisfied by clang-cl) since /GS- is an

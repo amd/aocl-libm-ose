@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2008-2022 Advanced Micro Devices, Inc. All rights reserved.
+# Copyright (C) 2008-2026 Advanced Micro Devices, Inc. All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without modification,
 # are permitted provided that the following conditions are met:
@@ -135,7 +135,7 @@ def RunCommand(cmd):
 # get aocc release version to be included in the version string
 def GetAOCCVersion(compiler):
     aocc_ver=' '
-    lines = RunCommand('{0} --version'.format(compiler))[0]
+    lines = RunCommand('"{0}" --version'.format(compiler))[0]
     for l in lines.split('\n'):
         if 'AMD clang version' in l and 'CLANG:' in l:
             aocc_ver = [v for v in l.split() if 'AOCC_' in v][0]
@@ -146,15 +146,15 @@ def GetBuildInfo(env, target):
     cc = env['CC']
     import ntpath
     import os
-    # get compiler exe file from full path
-    # we donot need full path string in the version
-    if os.path.exists(os.path.dirname(cc)):
+    cc_path = cc
+    # Banner stores the driver name only, not the install path.
+    if os.path.dirname(cc) and os.path.exists(os.path.dirname(cc)):
         cc = ntpath.basename(cc)
     cc_ver = env['CCVERSION']
 
-    # if clang, fetch aocc release version too
+    # AOCC tag comes from the driver in env['CC'], not from PATH.
     if 'clang' in cc:
-        cc_ver += '-' + GetAOCCVersion(cc)
+        cc_ver += '-' + GetAOCCVersion(cc_path)
 
     import platform
     platform = platform.platform()

@@ -152,13 +152,13 @@ class AlmEnvironment(object):
            (not is_win and ('clang' in cc_base or 'aoc' in cc_base)):
             print('Found LLVM compiler in CC variable')
             cc_opt = 'llvm'
-            self.compiler = llvm.LLVM(buildtype)
+            self.compiler = llvm.LLVM(buildtype, self.env)
             self.env['compiler'] = 'aocc'
 
         elif 'gcc' in cc_base:
             print ('Found GCC Compiler in CC variable')
             cc_opt = 'gcc'
-            self.compiler = gcc.Gcc(buildtype)
+            self.compiler = gcc.Gcc(buildtype, self.env)
             self.env['compiler'] = 'gcc'
 
         else:

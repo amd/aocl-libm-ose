@@ -31,17 +31,25 @@ import copy
 #__all__ = ['Gcc', 'LLVM',]
 
 class Compiler:
-    def __init__(self, prod_mode, bvars = None, opts = None):
+    def __init__(self, prod_mode, env, bvars = None, opts = None):
         self.vars = bvars
         self.opts = opts
 
         self.version_str = '--version'
         self.prod_mode = prod_mode
 
-        self.compile_flags_debug = [
-            '-g',
-            '-Og',
-        ]
+        # CMake Linux Debug presets: -g -ggdb3 -O1; Windows Debug: -g -O1.
+        if env['HOST_OS'] != 'win32':
+            self.compile_flags_debug = [
+                '-g',
+                '-ggdb3',
+                '-O1',
+            ]
+        else:
+            self.compile_flags_debug = [
+                '-g',
+                '-O1',
+            ]
 
         self.compile_flags_release = [
             #'-Ofast',

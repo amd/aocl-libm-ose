@@ -75,6 +75,21 @@ static std::string variant_to_datatype(const std::string &variant)
     return (it != kMap.end()) ? it->second : variant;
 }
 
+/*
+ * datatype_rank:
+ * Orders report rows by libm variant (s1s, v4s, v8s, v16s, vrsa, then the
+ * double equivalents) instead of alphabetically. Unknown datatypes rank last.
+ */
+static int datatype_rank(const std::string &datatype)
+{
+    static const std::string kOrder[] = {
+        "s1s", "v4s", "v8s", "v16s", "vrsa", "sc",
+        "s1d", "v2d", "v4d", "v8d", "vrda", "sz",
+    };
+    return static_cast<int>(std::find(std::begin(kOrder), std::end(kOrder), datatype) -
+                            std::begin(kOrder));
+}
+
 static std::string test_shape_label(const std::string &variant)
 {
     if (variant == "vrsa" || variant == "vrda") {
@@ -171,6 +186,7 @@ struct PerfRowKeyHash {
 
 struct PerfRow {
     std::string library;
+    std::string shape;
     double time_ns = std::numeric_limits<double>::max();
     uint64_t elements_per_call = 0;
     double mops = 0.0;
@@ -186,15 +202,6 @@ static void update_perf_row_mops(PerfRow &row)
     } else {
         row.mops = 0.0;
     }
-}
-
-static std::string format_perf_benchmark_name(const std::string &library,
-                                              const std::string &datatype,
-                                              const std::string &api)
-{
-    std::ostringstream bench;
-    bench << library << "_" << datatype << "(" << api << ")";
-    return bench.str();
 }
 
 static std::unordered_map<AccuRowKey, AccuRow, AccuRowKeyHash> g_accu_rows;
@@ -248,6 +255,7 @@ void report_perf_results(const struct YamlOutputs<U> *yop,
 
     PerfRow &row = g_perf_rows[key];
     row.library = library_benchmark_prefix(yop->vendor);
+    row.shape = test_shape_label(yop->variant);
     row.elements_per_call = elements_per_call;
 
     if (is_valid_perf_time_ns(time_ns) && time_ns < row.time_ns) {
@@ -275,25 +283,23 @@ struct ReportView {
     std::vector<PerfRowKey> perf_keys;
 };
 
-bool compare_accu_key(const AccuRowKey &a, const AccuRowKey &b)
+template <typename Key>
+bool compare_row_key(const Key &a, const Key &b)
 {
     if (a.api != b.api) {
         return a.api < b.api;
     }
-    return a.datatype < b.datatype;
-}
-
-bool compare_perf_key(const PerfRowKey &a, const PerfRowKey &b)
-{
-    if (a.api != b.api) {
-        return a.api < b.api;
+    const int ra = datatype_rank(a.datatype);
+    const int rb = datatype_rank(b.datatype);
+    if (ra != rb) {
+        return ra < rb;
     }
     return a.datatype < b.datatype;
 }
 
 void sort_accu_keys(std::vector<AccuRowKey> &keys)
 {
-    std::sort(keys.begin(), keys.end(), compare_accu_key);
+    std::sort(keys.begin(), keys.end(), compare_row_key<AccuRowKey>);
 }
 
 ReportView build_report_view()
@@ -313,7 +319,7 @@ ReportView build_report_view()
     for (const auto &entry : g_perf_rows) {
         view.perf_keys.push_back(entry.first);
     }
-    std::sort(view.perf_keys.begin(), view.perf_keys.end(), compare_perf_key);
+    std::sort(view.perf_keys.begin(), view.perf_keys.end(), compare_row_key<PerfRowKey>);
     return view;
 }
 
@@ -367,11 +373,9 @@ std::string timestamp_string()
     return buffer;
 }
 
-void append_separator(std::ostream &out)
+void append_separator(std::ostream &out, std::size_t width = 94)
 {
-    out << "***************************"
-           "*******************************************************************"
-        << std::endl;
+    out << std::string(width, '*') << std::endl;
 }
 
 void append_accu_section(std::ostream &out,
@@ -415,32 +419,36 @@ void append_perf_section(std::ostream &out, const ReportView &view)
     }
 
     out << "Performance — Detail (benchmark timing)" << std::endl;
-    append_separator(out);
+    append_separator(out, 119);
     out << std::left
-        << std::setw(40) << "Benchmark"
+        << std::setw(12) << "TEST"
+        << std::setw(12) << "TYPE"
+        << std::setw(12) << "API"
+        << std::setw(12) << "DATATYPE"
         << std::setw(10) << "time_ns"
         << std::setw(10) << "Elements"
+        << std::setw(13) << "No.Tests"
         << std::setw(10) << "MOPS"
-        << std::setw(10) << "No.Tests"
-        << std::setw(18) << "> ULP threshold"
+        << std::setw(17) << "> ULP threshold"
         << "MAX ULP ERR"
         << std::endl;
-    append_separator(out);
+    append_separator(out, 119);
 
     for (const auto &key : view.perf_keys) {
         const PerfRow &row = g_perf_rows.at(key);
         if (!is_valid_perf_time_ns(row.time_ns)) {
             continue;
         }
-        const std::string bench_name =
-            format_perf_benchmark_name(row.library, key.datatype, key.api);
         out << std::left
-            << std::setw(40) << bench_name
+            << std::setw(12) << row.shape
+            << std::setw(12) << "Performance"
+            << std::setw(12) << key.api
+            << std::setw(12) << key.datatype
             << std::setw(10) << std::fixed << std::setprecision(0) << row.time_ns
             << std::setw(10) << row.elements_per_call
+            << std::setw(13) << row.total
             << std::setw(10) << std::fixed << std::setprecision(3) << row.mops
-            << std::setw(10) << row.total
-            << std::setw(18) << row.fail
+            << std::setw(17) << row.fail
             << format_max_ulp_decimal(row.max_ulp_err)
             << std::endl;
     }
@@ -496,8 +504,9 @@ void append_perf_html_table(std::ostringstream &html, const ReportView &view)
 
     html << "<section><h2>Performance — Detail (benchmark timing)</h2><table>"
          << "<thead><tr>"
-         << "<th>Benchmark</th><th>time_ns</th><th>Elements</th><th>MOPS</th>"
-         << "<th>No.Tests</th><th>&gt; ULP threshold</th><th>MAX ULP ERR</th>"
+         << "<th>TEST</th><th>TYPE</th><th>API</th><th>DATATYPE</th>"
+         << "<th>time_ns</th><th>Elements</th><th>No.Tests</th>"
+         << "<th>MOPS</th><th>&gt; ULP threshold</th><th>MAX ULP ERR</th>"
          << "</tr></thead><tbody>\n";
 
     for (const auto &key : view.perf_keys) {
@@ -505,15 +514,16 @@ void append_perf_html_table(std::ostringstream &html, const ReportView &view)
         if (!is_valid_perf_time_ns(row.time_ns)) {
             continue;
         }
-        const std::string bench_name =
-            format_perf_benchmark_name(row.library, key.datatype, key.api);
         const char *row_class = row.fail > 0 ? " class=\"fail-row\"" : "";
         html << "<tr" << row_class << ">"
-             << "<td>" << html_escape(bench_name) << "</td>"
+             << "<td>" << html_escape(row.shape) << "</td>"
+             << "<td>Performance</td>"
+             << "<td>" << html_escape(key.api) << "</td>"
+             << "<td>" << html_escape(key.datatype) << "</td>"
              << "<td>" << std::fixed << std::setprecision(0) << row.time_ns << "</td>"
              << "<td>" << row.elements_per_call << "</td>"
-             << "<td>" << std::fixed << std::setprecision(3) << row.mops << "</td>"
              << "<td>" << row.total << "</td>"
+             << "<td>" << std::fixed << std::setprecision(3) << row.mops << "</td>"
              << "<td>" << row.fail << "</td>"
              << "<td>" << html_escape(format_max_ulp_decimal(row.max_ulp_err)) << "</td>"
              << "</tr>\n";
@@ -559,17 +569,20 @@ void write_html_report(const ReportView &view)
         << "<h1>LibM Testsuite Report</h1>"
         << "<p>Mode: " << html_escape(report_mode_label()) << "</p>"
         << "<p>Generated: " << html_escape(timestamp_string()) << "</p>";
+    const std::string yaml_dir =
+        (std::filesystem::current_path() / kYamlResultsDir).lexically_normal().string();
     if (is_verbose_mode_enabled()) {
-        out << "<p>YAML dumps: "
-            << html_escape(
-                   (std::filesystem::current_path() / kYamlResultsDir)
-                       .lexically_normal()
-                       .string())
-            << "</p>";
+        out << "<p>YAML dumps: " << html_escape(yaml_dir) << "</p>";
     }
     out << body.str() << "</body>\n</html>\n";
+    out.close();
 
-    std::cout << "HTML summary report: " << html_path.lexically_normal() << std::endl;
+    std::cout << '\n'
+              << "Generated HTML report: " << html_path.lexically_normal().string()
+              << std::endl;
+    if (is_verbose_mode_enabled()) {
+        std::cout << "Per-test YAML directory: " << yaml_dir << std::endl;
+    }
 }
 
 }  // namespace

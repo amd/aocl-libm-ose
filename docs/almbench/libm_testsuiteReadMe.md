@@ -68,41 +68,44 @@ Summary tables are printed at the end of every run (default and `--verbose-mode`
 
 | Column | Meaning |
 |--------|---------|
-| Benchmark | Library, datatype, and API (for example `AoclLibm_s1s(acos)`) |
+| TEST | Scalar, Vector, or VecArr |
+| TYPE | Performance |
+| API | Function under test (for example `sin`) |
+| DATATYPE | Variant (for example `s1s`, `v4s`, `vrda`) |
 | time_ns | Best (minimum) nanoseconds per shim call over the range sweep |
 | Elements | Elements processed per call (`n` for that variant) |
+| No.Tests | Total element-level checks |
 | MOPS | Million operations per second: `elements × 1000 / time_ns` |
-| No.Tests / > ULP threshold | Full-range ULP checks during the perf sweep (same semantics as accuracy) |
+| > ULP threshold | Fail count (ULP above threshold or non-comparable) |
 | MAX ULP ERR | Worst ULP error over the perf range (decimal) |
 
 Performance runs measure timing on every range point and also compare each result against the reference (ULP). Large perf YAMLs therefore take longer than timing-only measurement.
 
 ### HTML summary reports
 
-Every run also writes an HTML file with the same summary tables as the console output (Conformance, Accuracy, and Performance sections). The file is created under `build/libm_testsuite_reports/` relative to the current working directory:
+Every run also writes an HTML file with the same summary tables as the console output (Conformance, Accuracy, and Performance sections). The file is created under `build/libm_testsuite_reports/` relative to the current working directory. **The absolute path is printed to the console** when the run finishes (`Generated HTML report: ...`).
 
 | Mode | HTML file |
 |------|-----------|
 | Default | `build/libm_testsuite_reports/almbench_default_console.html` |
 | `--verbose-mode` | `build/libm_testsuite_reports/almbench_verbose_mode.html` |
 
-The HTML report uses the same column layout and decimal **MAX ULP ERR** values as the console tables. Rows with ULP failures are highlighted. In `--verbose-mode`, the report also lists the path to the per-test YAML directory (`build/libm_testsuite_results/`).
+The HTML report uses the same column layout and decimal **MAX ULP ERR** values as the console tables. Rows with ULP failures are highlighted. In `--verbose-mode`, the console also prints the per-test YAML directory (`Per-test YAML directory: ...`), which is `build/libm_testsuite_results/` relative to the working directory.
 
 ### Command-line syntax
 
 ```console
-$ ./libm_runner.x <path_to_shim> <path_to_yml> [API] [TEST_TYPE] [options]
+$ ./libm_runner.x <path_to_shim> <path_to_yml> [--api=<api>] [--type=<test_type>] [--perf_mode=<mode>] [--verbose-mode]
 ```
 
-**Optional arguments** (specify each in the form `--name=value`):
+Valued options use `--name=value` form only (no positional API or test-type arguments, and no space-separated `--flag value`). `--verbose-mode` is a boolean switch:
 
 | Argument | Description |
 |----------|-------------|
-| `API` | When using `master.yml`, filter to one function (for example `acos`, `sin`). |
-| `TEST_TYPE` | With `master.yml`: `accu`, `conf`, or `perf` (case-insensitive). |
-| `--type <test_type>` / `-t <test_type>` | Force accuracy (`accu`) or performance (`perf`) mode. |
+| `--api=<api>` | When using `master.yml`, filter to one function (for example `--api=acos`). |
+| `--type=<test_type>` | When using `master.yml`, filter to `accu`, `conf`, or `perf` (case-insensitive). |
+| `--perf_mode=<mode>` | Performance measurement: `throughput` (default) or `latency`. |
 | `--variant=<list>` | Run only the listed variants (comma-separated, e.g. `--variant=ss,vrs8`). A test runs only if it declares one of these variants, and only for those variants. |
-| `--perf-mode <mode>` | Performance measurement: `throughput` (default) or `latency`. |
 | `--seed=<uint>` | Seed the random input generators with a fixed value for reproducible random-based runs. Accepts decimal or `0x` hex. When omitted, inputs are seeded from `std::random_device` (non-deterministic). |
 | `--verbose-mode` | Write per-test YAML **files** under `build/libm_testsuite_results/<api>/` (see below). Conformance per-case YAML goes to **files only**, not stdout. Summary tables are still printed. |
 
@@ -134,21 +137,21 @@ Without `--verbose-mode`, those files are not created; conformance per-case YAML
 **Console and HTML summaries only (default):**
 
 ```console
-$ ./build/{presetName}/almbench/libm_runner.x build/external/shim/libshimamd.so almbench/config/master.yml acos
+$ ./build/{presetName}/almbench/libm_runner.x build/external/shim/libshimamd.so almbench/config/master.yml --api=acos
 ```
 
-Open `build/libm_testsuite_reports/almbench_default_console.html` in a browser after the run.
+The run prints `Generated HTML report: <absolute-path>`. Open that file in a browser.
 
 **Console/HTML summaries and per-test YAML files:**
 
 ```console
-$ ./build/{presetName}/almbench/libm_runner.x build/external/shim/libshimamd.so almbench/config/master.yml acos --verbose-mode
+$ ./build/{presetName}/almbench/libm_runner.x build/external/shim/libshimamd.so almbench/config/master.yml --api=acos --verbose-mode
 ```
 
 **Performance run with latency mode:**
 
 ```console
-$ ./libm_runner.x <path_to_shim> almbench/config/sin/sin_perf.yml --perf-mode latency
+$ ./build/{presetName}/almbench/libm_runner.x build/external/shim/libshimamd.so almbench/config/sin/sin_perf.yml --perf_mode=latency
 ```
 
 ---
@@ -173,6 +176,21 @@ $ cmake --build --preset {presetName}
 ```console
 $ cmake --build --preset {presetName} --target libm_runner
 ```
+
+CMake prints the exact binary locations at configure time — **prefer those printed paths**, as the actual directories vary by platform and configuration. The paths below are representative:
+
+| Artifact | Path |
+|----------|--------|
+| Runner | `build/{presetName}/almbench/libm_runner.x` |
+| AMD shim | `build/external/shim/libshimamd.so` (`.dll` on Windows) |
+| GLIBC shim | `build/external/shim/libshimglibc.so` |
+| MKL shim | `build/external/shim/libshimmkl.so` (`.dll` on Windows) |
+
+> **Note:** On Windows, shims are placed under a per-config subdirectory,
+> `build/external/shim/<Config>/` (for example `Debug` or `Release`).
+> Multi-config generators (Visual Studio) likewise place the runner under
+> `build/{presetName}/almbench/<Config>/`. Use the paths CMake prints at
+> configure time to avoid guessing.
 
 **Step 3: Configure Environment Variables**
 
@@ -539,26 +557,26 @@ The `master.yml` file provides flexible test execution across multiple APIs and 
 **Syntax:**
 
 ```sh
-./libm_runner.x <shim_library> almbench/config/master.yml [API] [TEST_TYPE]
+./libm_runner.x <shim_library> almbench/config/master.yml [--api=<api>] [--type=<test_type>]
 ```
 
 **Examples:**
 
 ```sh
 # Run all tests for acos function
-./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml acos
+./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml --api=acos
 
 # Run accuracy tests for acos function
-./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml acos ACCU
-
-# Run accuracy tests for acos function (lowercase)
-./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml acos accu
+./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml --api=acos --type=accu
 
 # Run conformance tests across all APIs
-./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml CONF
+./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml --type=conf
 
 # Run all tests for acos function and also write per-test YAML files (for CI or offline analysis)
-./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml acos --verbose-mode
+./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml --api=acos --verbose-mode
+
+# Latency performance for sin (from master.yml)
+./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml --api=sin --type=perf --perf_mode=latency
 ```
 
 #### Hierarchical fields

@@ -208,6 +208,8 @@ double Runner<T, U>::run_perf_latency(InParams<T, U>* ipp) {
         shim_func(ipp);
     }
 
+    const U val = inp0[0];
+
     /* Timed iterations: each iteration calls the API batch_size times */
     std::vector<double> durations;
     durations.reserve(iterations);
@@ -249,6 +251,11 @@ double Runner<T, U>::run_perf_latency(InParams<T, U>* ipp) {
         }
         durations.push_back(perf.stop());
     }
+
+    /* Restore the original first element and recompute so ULP is checked
+     * against the generated input, not the dependency-mutated value. */
+    inp0[0] = val;
+    shim_func(ipp);
 
     double mtime = *std::min_element(durations.begin(), durations.end());
     return mtime / static_cast<double>(batch_size);

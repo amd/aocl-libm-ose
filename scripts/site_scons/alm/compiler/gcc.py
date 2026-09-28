@@ -97,6 +97,7 @@ class Gcc(Compiler):
             '-Wlto-type-mismatch',
         ]
 
+        self.compile_flags_debug += self.warnings
         self.compile_flags_release += self.warnings
 
         super(Gcc, self).Setup()

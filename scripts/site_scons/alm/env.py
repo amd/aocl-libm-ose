@@ -185,7 +185,8 @@ class AlmEnvironment(object):
             fp_contract_flag = '/clang:-ffp-contract=' + fp_contract
         else:
             fp_contract_flag = '-ffp-contract=' + fp_contract
-        self.compiler.UpdateCFlags([fp_contract_flag])
+        # Add ffpflag only on select targets and not globally
+        self.env['FFP_CONTRACT_FLAG'] = fp_contract_flag
         print("Set ffp-contract=%s" % fp_contract)
 
     def __configure_builddir(self):
@@ -306,6 +307,8 @@ class AlmEnvironment(object):
                 }
 
         self.env['BUILD'] = builddict[self.opts.GetOption('debug_mode')]
+        # BUILD gets overwritten. Retain original debug_mode value.
+        self.env['ALM_LIB_BUILD'] = self.env['BUILD']
 
         self.__configure_compiler()
 

@@ -38,14 +38,20 @@ use_asan = env['use_asan']
 if env['HOST_OS'] != 'win32':
     ccflags = ['-Wall', '-W', '-Wstrict-prototypes', '-Werror',
                #'-Wno-unused-but-set-parameter',
-               '-Wno-unused-parameter', '-O3',
+               '-Wno-unused-parameter',
                '-fPIC',
                #'-Ofast',
-               '-mavx2', '-mfma']
+               '-mavx2', '-mfma',
+               '-Dlibalmfast_EXPORTS']
+    if env.get('ALM_LIB_BUILD', env.get('BUILD')) != 'debug':
+        ccflags.append('-O3')
 else:
     if '-Dlibalm_EXPORTS' in e['CCFLAGS']:
         e['CCFLAGS'].remove('-Dlibalm_EXPORTS')
     ccflags = ['-Dlibalmfast_EXPORTS']
+
+if env.get('FFP_CONTRACT_FLAG'):
+    ccflags.append(env['FFP_CONTRACT_FLAG'])
 
 e.Append(
     CCFLAGS = ccflags,
@@ -83,7 +89,12 @@ if e['HOST_OS'] != 'win32':
     eso = e.Clone()
     eso.Append(LINKFLAGS = ['-Wl,-ealm_main', '-Wl,-z,noexecstack',
                             '-Wl,-soname,libalmfast.so'])
-    alm_main_obj = eso.SharedObject(target='alm_main', source=joinpath('#src', 'alm_main.c'))
+    # alm_main.c needs to be compiled with the parent env.
+    mainenv = env.Clone()
+    mainenv.Append(CCFLAGS=['-Dlibmfast_shared_EXPORTS'])
+    if env.get('ALM_LIB_BUILD', env.get('BUILD')) != 'debug':
+        mainenv.Append(CCFLAGS=['-O3'])
+    alm_main_obj = mainenv.SharedObject(target='alm_main', source=joinpath('#src', 'alm_main.c'))
     almfastso = eso.SharedLibrary('almfast', fast_objs + alm_main_obj)
 else:
     almfast = e.StaticLibrary('almfast-static', fast_objs)

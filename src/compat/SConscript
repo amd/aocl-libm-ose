@@ -33,13 +33,16 @@ incpaths = [
     Dir('#/src/optimized/'),
 ]
 
+_compat_ccflags = ['-Wall', '-W', '-Wstrict-prototypes', '-Werror',
+                   #'-Wno-unused-but-set-parameter',
+                   '-Wno-unused-parameter',
+                   '-fPIC',
+                   '-mavx2', '-mfma',
+                  ]
+if env.get('ALM_LIB_BUILD', env.get('BUILD')) != 'debug':
+    _compat_ccflags.append('-O3')
 e.Append(
-    CCFLAGS = ['-Wall', '-W', '-Wstrict-prototypes', '-Werror',
-               #'-Wno-unused-but-set-parameter',
-               '-Wno-unused-parameter', '-O3',
-               '-fPIC',
-               '-mavx2',
-              ],
+    CCFLAGS = _compat_ccflags,
     CPPPATH = incpaths,
     # CCFLAGS = [],
     # LINKFLAGS = ['-T$LINKERSCRIPT'],
@@ -65,7 +68,9 @@ for key,val in compat_lib_dict.items():
 
     compat_obj = e.StaticObject(val)
 
-    compat_lib = e.SharedLibrary('alm-' + key + '-compat', compat_obj)
+    lenv = e.Clone()
+    lenv.Append(LINKFLAGS=['-Wl,-soname,libalm-%s-compat.so' % key])
+    compat_lib = lenv.SharedLibrary('alm-' + key + '-compat', compat_obj)
 
     compat_libs += compat_lib
     if 'install' in COMMAND_LINE_TARGETS:

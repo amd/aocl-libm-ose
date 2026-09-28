@@ -40,7 +40,7 @@ class LLVM(Compiler):
             self.SetCmd('clang')
             self.SetCxxCmd('clang++')
 
-        # NOTE: -ffp-contract is applied uniformly (gcc + llvm)
+        # -ffp-contract is chosen in env.py and applied per target, not here.
         self.compile_flags_release += [
                 # '-Ofast',
                 # '-fipa-pta',

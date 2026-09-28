@@ -52,11 +52,6 @@ if env['HOST_OS'] != 'win32':
               ]
     if use_asan == 1:
         ccflags.append('-fsanitize=address')
-
-    # Apply -muse-unaligned-vector-move if compiler supports it (AOCC-specific, Clang-family only)
-    if env.get('SUPPORTS_UNALIGNED_VEC_MOVE', False):
-        ccflags.append('-muse-unaligned-vector-move')
-        print("Compiler supports -muse-unaligned-vector-move")
 else:
     ccflags = ['-DAVX_XOP_FMA4_FMA3',
                '-DDEBUG=0',
@@ -121,6 +116,17 @@ utils_objs, utils_inc = SConscript('#src/utils/SConscript',
                                    exports = {'env': almenv},
                                    duplicate = 0)
 almenv.Append(CPPPATH=[utils_inc])
+
+# ffp-contract and -muse-unaligned-vector-move added only to almenv.
+# Not applied to utils (already built) or compat (clones `e`) or fast (clones `e` and adds ffpflag).
+_libm_flags = []
+if env.get('FFP_CONTRACT_FLAG'):
+    _libm_flags.append(env['FFP_CONTRACT_FLAG'])
+if env['HOST_OS'] != 'win32' and env.get('SUPPORTS_UNALIGNED_VEC_MOVE', False):
+    _libm_flags.append('-muse-unaligned-vector-move')
+    print("Compiler supports -muse-unaligned-vector-move")
+if _libm_flags:
+    almenv.Append(CCFLAGS=_libm_flags)
 
 # Follow same append order as CMake libmobj: optimized, isa, iface, arch, ref, utils, src.
 subdirs = ['optimized', 'isa', 'iface', 'arch', 'ref']

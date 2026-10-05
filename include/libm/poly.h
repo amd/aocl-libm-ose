@@ -95,6 +95,20 @@
         })
 
 /*
+ * Degree-4 Estrin with FMA:
+ *   c0 + c1*r + c2*r^2 + c3*r^3 + c4*r^4
+ *     = (c0 + c1*r) + r^2*((c2 + c3*r) + c4*r^2)
+ */
+#define POLY_EVAL_5_FMA(r, c0, c1, c2, c3, c4) ({       \
+            __typeof(r) _r2, _c01, _c23;               \
+            _r2  = (r) * (r);                          \
+            _c01 = _LIBM_POLY_FMA((c1), (r), (c0));    \
+            _c23 = _LIBM_POLY_FMA((c3), (r), (c2));    \
+            _LIBM_POLY_FMA(_r2,                        \
+                _LIBM_POLY_FMA(_r2, (c4), _c23), _c01);\
+        })
+
+/*
  * poly = C1 + C2*r + C3*r^2 + C4*r^3 + C5 *r^4 + C6*r^5
  *      = (C1 + C2*r) + r^2(C3 + C4*r) + r^4(C5 + C6*r)
  */

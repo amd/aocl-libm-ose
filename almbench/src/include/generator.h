@@ -37,11 +37,10 @@
  #include <unordered_map>
  #include <string>
  #include <vector>
- #include <numeric>
  #include <immintrin.h>
 
  #include "alm_test.h"
-
+ #include "numeric_wrapper.h"
 
  namespace libm {
 
@@ -541,4 +540,3 @@ private:
     };
     std::unique_ptr<S[], AlignedDeleter> buf;
 };
-

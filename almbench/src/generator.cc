@@ -67,6 +67,33 @@ std::unique_ptr<IGenerator<T>> make_scalar_generator(T rmin, T rmax, uint64_t st
 
 } /* namespace */
 
+/*
+ * Random seed configuration.
+ * By default each random generator is seeded from std::random_device, giving
+ * non-deterministic inputs. When set_random_seed() is called (via the CLI
+ * --seed option) generators are seeded deterministically so random-based tests
+ * can be reproduced. A per-generator counter keeps each generator's sequence
+ * distinct (e.g. real vs imaginary parts) while remaining reproducible.
+ */
+static bool g_seed_set = false;
+static uint64_t g_random_seed = 0;
+
+void set_random_seed(uint64_t seed)
+{
+    g_random_seed = seed;
+    g_seed_set = true;
+}
+
+static std::mt19937::result_type next_random_seed()
+{
+    static uint64_t counter = 0;
+    if (g_seed_set) {
+        return static_cast<std::mt19937::result_type>(g_random_seed + counter++);
+    }
+    std::random_device rd;
+    return rd();
+}
+
 /* BitGenerator: Generates values by stepping through bit patterns */
 template <typename S, typename U>
 BitGenerator<S, U>::BitGenerator(S rmin, S rmax, S bitstep)
@@ -191,7 +218,7 @@ void ExponentialGenerator<S>::reset()
 template <typename S>
 RandomGenerator<S>::RandomGenerator(S rmin, S rmax, uint64_t cnt)
     : rmin(rmin), rmax(rmax), value(rmin),
-      mxiter(cnt + 1), i(0), rd(), gen(rd()), dist(rmin, rmax) {}
+      mxiter(cnt + 1), i(0), rd(), gen(next_random_seed()), dist(rmin, rmax) {}
 
 template <typename S>
 S *RandomGenerator<S>::next()
@@ -225,7 +252,7 @@ void RandomGenerator<S>::reset()
 template <typename S>
 IntegerRandomGenerator<S>::IntegerRandomGenerator(S rmin, S rmax, uint64_t cnt)
     : rmin(rmin), rmax(rmax), value(rmin),
-      mxiter(cnt + 1), i(0), rd(), gen(rd()), dist(rmin, rmax) {}
+      mxiter(cnt + 1), i(0), rd(), gen(next_random_seed()), dist(rmin, rmax) {}
 
 template <typename S>
 S *IntegerRandomGenerator<S>::next()

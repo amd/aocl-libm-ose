@@ -102,6 +102,7 @@ $ ./libm_runner.x <path_to_shim> <path_to_yml> [API] [TEST_TYPE] [options]
 | `TEST_TYPE` | With `master.yml`: `accu`, `conf`, or `perf` (case-insensitive). |
 | `--type <test_type>` / `-t <test_type>` | Force accuracy (`accu`) or performance (`perf`) mode. |
 | `--perf-mode <mode>` | Performance measurement: `throughput` (default) or `latency`. |
+| `--seed=<uint>` | Seed the random input generators with a fixed value for reproducible random-based runs. Accepts decimal or `0x` hex. When omitted, inputs are seeded from `std::random_device` (non-deterministic). |
 | `--verbose-mode` | Write per-test YAML **files** under `build/libm_testsuite_results/<api>/` (see below). Conformance per-case YAML goes to **files only**, not stdout. Summary tables are still printed. |
 
 ### Verbose mode (`--verbose-mode`)

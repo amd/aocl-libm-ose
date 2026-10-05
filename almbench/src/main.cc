@@ -36,6 +36,7 @@
 #include "api_template.h"
 #include "console_report.h"
 #include "libm_yaml.h"
+#include "generator.h"
 #include <string>
 
 // Helper to uppercase a string
@@ -67,7 +68,7 @@ void print_usage(const char *program_name)
     std::cerr << "Usage: " << program_name
               << " <shim_shared_library> <yaml_file>"
               << " [--api=<api>] [--type=<test_type>]"
-              << " [--perf_mode=<mode>] [--verbose-mode]" << std::endl;
+              << " [--perf_mode=<mode>] [--seed=<uint>] [--verbose-mode]" << std::endl;
     std::cerr << "Description:\n"
               << "  This program loads shared libraries and "
               << "executes specified functions.\n"
@@ -83,6 +84,8 @@ void print_usage(const char *program_name)
               << "    [--perf_mode=<mode>]     Performance measurement mode:\n"
               << "                             'throughput' (default),\n"
               << "                             'latency'.\n"
+              << "    [--seed=<uint>]          Fixed RNG seed for reproducible\n"
+              << "                             random inputs (decimal or 0x hex).\n"
               << "    [--verbose-mode]         Also write per-test YAML files to the\n"
               << "                             configured results directory.\n"
               << "  Options with values use --name=value form only.\n"
@@ -132,6 +135,21 @@ static bool apply_perf_mode(const std::string &value, BenchArgs &bench_args)
     return false;
 }
 
+static bool apply_seed(const std::string &value, BenchArgs &)
+{
+    try {
+        size_t pos = 0;
+        const unsigned long long seed = std::stoull(value, &pos, 0);
+        if (pos != value.size()) {
+            return false;
+        }
+        set_random_seed(static_cast<uint64_t>(seed));
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
 struct ValueOption {
     const char *name;   /* --<name>=<value> */
     const char *alias;  /* legacy spelling, rejected with a hint */
@@ -143,6 +161,7 @@ static const ValueOption kValueOptions[] = {
     {"api",       nullptr,       "<api>",                apply_api},
     {"type",      "-t",          "<conf|accu|perf>",     apply_type},
     {"perf_mode", "--perf-mode", "<throughput|latency>", apply_perf_mode},
+    {"seed",      nullptr,       "<uint>",               apply_seed},
 };
 
 /*

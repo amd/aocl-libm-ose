@@ -125,7 +125,15 @@
 
  } /* namespace libm */
 
- /* Union to reinterpret float/double as unsigned int */
+ /*
+ * set_random_seed:
+ * Sets a fixed base seed for all random generators (RandomGenerator and
+ * IntegerRandomGenerator), enabling reproducible random test inputs. Each
+ * generator derives a distinct deterministic seed from this base.
+ */
+void set_random_seed(uint64_t seed);
+
+/* Union to reinterpret float/double as unsigned int */
  template <typename T, typename U = typename libm::uint_info<T>::uint>
  union Float2Uint {
      T f;

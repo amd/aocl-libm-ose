@@ -52,7 +52,7 @@ endfunction()
 
 # Git repository and tag for yaml-cpp
 set(YAML_REPO         "https://github.com/jbeder/yaml-cpp.git")
-set(YAML_TAG          "yaml-cpp-0.7.0")
+set(YAML_TAG          "yaml-cpp-0.9.0")
 
 # Paths for source and build directories
 set(YAML_SOURCE_DIR   "${${PROJECT_PREFIX}_SOURCE_DIR}/build/external/yaml/yaml-cpp")

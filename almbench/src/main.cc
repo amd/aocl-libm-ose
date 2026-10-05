@@ -68,6 +68,7 @@ void print_usage(const char *program_name)
     std::cerr << "Usage: " << program_name
               << " <shim_shared_library> <yaml_file>"
               << " [--api=<api>] [--type=<test_type>]"
+              << " [--variant=<list>]"
               << " [--perf_mode=<mode>] [--seed=<uint>] [--verbose-mode]" << std::endl;
     std::cerr << "Description:\n"
               << "  This program loads shared libraries and "
@@ -81,6 +82,8 @@ void print_usage(const char *program_name)
               << "(e.g. --api=acos).\n"
               << "    [--type=<test_type>]     Filter: conf, accu, or "
               << "perf (case-insensitive).\n"
+              << "    [--variant=<list>]       Run only these variants "
+              << "(comma-separated, e.g. --variant=ss,vrs8).\n"
               << "    [--perf_mode=<mode>]     Performance measurement mode:\n"
               << "                             'throughput' (default),\n"
               << "                             'latency'.\n"
@@ -118,6 +121,12 @@ static bool apply_type(const std::string &value, BenchArgs &)
         return false;
     }
     set_type_filter(t);
+    return true;
+}
+
+static bool apply_variant(const std::string &value, BenchArgs &)
+{
+    set_variant_filter(value);
     return true;
 }
 
@@ -160,6 +169,7 @@ struct ValueOption {
 static const ValueOption kValueOptions[] = {
     {"api",       nullptr,       "<api>",                apply_api},
     {"type",      "-t",          "<conf|accu|perf>",     apply_type},
+    {"variant",   nullptr,       "<ss,vrs8,...>",        apply_variant},
     {"perf_mode", "--perf-mode", "<throughput|latency>", apply_perf_mode},
     {"seed",      nullptr,       "<uint>",               apply_seed},
 };

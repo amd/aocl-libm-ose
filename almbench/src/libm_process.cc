@@ -416,6 +416,9 @@ void process_libm(struct AlmLibs *alibs, const std::vector<struct YamlInputs> &p
 
         while (std::getline(ss, variant, ';')) {
             std::getline(ulp, uth, ';');
+            if (!variant_selected(variant)) {
+                continue;
+            }
             if (variant == "ss") {
                 libm_api_variant<float>(alibs, param, variant, args, vendor, uth);
             } else if (variant == "vrs4") {

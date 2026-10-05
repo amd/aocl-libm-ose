@@ -94,13 +94,14 @@ The HTML report uses the same column layout and decimal **MAX ULP ERR** values a
 $ ./libm_runner.x <path_to_shim> <path_to_yml> [API] [TEST_TYPE] [options]
 ```
 
-**Optional arguments:**
+**Optional arguments** (specify each in the form `--name=value`):
 
 | Argument | Description |
 |----------|-------------|
 | `API` | When using `master.yml`, filter to one function (for example `acos`, `sin`). |
 | `TEST_TYPE` | With `master.yml`: `accu`, `conf`, or `perf` (case-insensitive). |
 | `--type <test_type>` / `-t <test_type>` | Force accuracy (`accu`) or performance (`perf`) mode. |
+| `--variant=<list>` | Run only the listed variants (comma-separated, e.g. `--variant=ss,vrs8`). A test runs only if it declares one of these variants, and only for those variants. |
 | `--perf-mode <mode>` | Performance measurement: `throughput` (default) or `latency`. |
 | `--seed=<uint>` | Seed the random input generators with a fixed value for reproducible random-based runs. Accepts decimal or `0x` hex. When omitted, inputs are seeded from `std::random_device` (non-deterministic). |
 | `--verbose-mode` | Write per-test YAML **files** under `build/libm_testsuite_results/<api>/` (see below). Conformance per-case YAML goes to **files only**, not stdout. Summary tables are still printed. |

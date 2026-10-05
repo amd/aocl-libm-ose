@@ -189,6 +189,10 @@ struct TestMetadata {
 void set_api_filter(const std::string& api);
 void set_type_filter(const std::string& type);
 
+// Variant filter (--variant=<list>, e.g. ss,vrs8). Empty = all variants.
+void set_variant_filter(const std::string& variants);
+bool variant_selected(const std::string& variant);
+
 int read_yaml_file(const std::string &filename, std::vector<struct YamlInputs> &params);
 
 template <typename S>

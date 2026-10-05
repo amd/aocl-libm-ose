@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <cctype>
+#include <sstream>
 #include "alm_test.h"
 #include "libm_yaml.h"
 #include <cstdio>
@@ -38,6 +39,7 @@
 // Global filters (empty = no filter)
 static std::string g_api_filter;
 static std::string g_type_filter; // "CONF", "ACCU", "PERF" or empty
+static std::vector<std::string> g_variant_filter; // empty = all variants
 
 /*
  * Keys that inherit Common → File → test_set → Test.
@@ -139,6 +141,39 @@ void set_type_filter(const std::string& type)
 {
     // Caller (main.cc apply_type) validates and upper-cases the value.
     g_type_filter = type;
+}
+
+void set_variant_filter(const std::string& variants)
+{
+    // Report datatype labels (as shown in the console) mapped to yaml tokens,
+    // so users can pass either form (e.g. --variant=s1s or --variant=ss).
+    static const std::unordered_map<std::string, std::string> kLabelToToken = {
+        {"s1s", "ss"},   {"s1d", "sd"},
+        {"v4s", "vrs4"}, {"v8s", "vrs8"}, {"v16s", "vrs16"},
+        {"v2d", "vrd2"}, {"v4d", "vrd4"}, {"v8d", "vrd8"},
+    };
+
+    // Parse a comma-separated list (e.g. "ss,vrs8") into lowercase tokens.
+    g_variant_filter.clear();
+    std::stringstream ss(variants);
+    std::string token;
+    while (std::getline(ss, token, ',')) {
+        token.erase(0, token.find_first_not_of(" \t"));
+        token.erase(token.find_last_not_of(" \t") + 1);
+        if (token.empty()) continue;
+        std::transform(token.begin(), token.end(), token.begin(), ::tolower);
+        auto it = kLabelToToken.find(token);
+        g_variant_filter.push_back(it != kLabelToToken.end() ? it->second : token);
+    }
+}
+
+bool variant_selected(const std::string& variant)
+{
+    if (g_variant_filter.empty()) return true;
+    std::string v = variant;
+    std::transform(v.begin(), v.end(), v.begin(), ::tolower);
+    return std::find(g_variant_filter.begin(), g_variant_filter.end(), v)
+           != g_variant_filter.end();
 }
 
 // Utility: first path segment equals API (acos/..., tanh/...)

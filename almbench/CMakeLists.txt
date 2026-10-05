@@ -187,6 +187,11 @@ if(LINUX)
 endif()
 target_link_libraries(${EXE_NAME} PRIVATE ${LIBS_LIST})
 target_compile_definitions(${EXE_NAME} PUBLIC REF_LIB="${LIBMPARITH}")
+# yaml-cpp 0.9.0 headers use dllimport on Windows unless this is set.
+# The raw static .lib path does not propagate it from the yaml-cpp target.
+if(WIN32 AND NOT YAML_SHARED_LIBS)
+    target_compile_definitions(${EXE_NAME} PRIVATE YAML_CPP_STATIC_DEFINE)
+endif()
 
 add_custom_target(${EXE_NAME}-distclean
     COMMAND ${CMAKE_MAKE_PROGRAM} clean

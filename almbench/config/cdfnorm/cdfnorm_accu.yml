@@ -4,6 +4,7 @@
   test_sets:
 #Double precision (cdfnorm is double-precision only: sd, vrd2, vrd4, vrd8, vrda)
   - id: range-tests_01
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
 
 # ============================================================================
@@ -15,7 +16,6 @@
       - [-max, -min_subnormal]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: cdfnorm_002
       description: 'Full value distribution range: [+SMALLEST_SUBNORMAL, +DBL_MAX] expstep'
@@ -23,7 +23,6 @@
       - [min_subnormal, max]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Saturation / special-value code paths
@@ -36,7 +35,6 @@
       - [37.5, max]
       type: [expstep]
       steps: [2000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: cdfnorm_004
       description: 'Saturation-to-zero: a in [-DBL_MAX, -39.0] (LO_CUT path, returns 0.0)'
@@ -44,7 +42,6 @@
       - [-max, -39.0]
       type: [expstep]
       steps: [2000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Region 1: a > -0.5  ->  0.5 + 0.5 * erf(a / sqrt(2))
@@ -55,7 +52,6 @@
       - [-0.5, 37.5]
       type: [linearstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: cdfnorm_006
       description: 'Region 1: dense coverage of small positive/negative values around 0'
@@ -63,7 +59,6 @@
       - [-0.5, 0.5]
       type: [linearstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Region 2: -1.5 < a <= -0.5  ->  0.5 * erfc(-a / sqrt(2))
@@ -74,7 +69,6 @@
       - [-1.5, -0.5]
       type: [linearstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Region 3: -10 < a <= -1.5  (high-accuracy rational approximations)
@@ -90,7 +84,6 @@
       - [-2.12132034355964283, -1.5]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: cdfnorm_009
       description: 'Region 3b (rational 1.5..2.5, deg 5/5): a in (-3.53553, -2.12132] linearstep'
@@ -98,7 +91,6 @@
       - [-3.53553390593273775, -2.12132034355964283]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: cdfnorm_010
       description: 'Region 3c (rational 2.5..4.5, deg 5/5): a in (-6.36396, -3.53553] linearstep'
@@ -106,7 +98,6 @@
       - [-6.36396103067892849, -3.53553390593273775]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: cdfnorm_011
       description: 'Region 3d (rational 4.5..28, 1/z form, deg 6/6): a in (-10, -6.36396] linearstep'
@@ -114,7 +105,6 @@
       - [-10.0, -6.36396103067892849]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Region 4: a <= -10  (asymptotic expansion, Abramowitz & Stegun 26.2.12)
@@ -126,7 +116,6 @@
       - [-15.0, -10.0]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: cdfnorm_013
       description: 'Region 4 (asymptotic, deep tail): a in [-39, -15] linearstep'
@@ -134,7 +123,6 @@
       - [-39.0, -15.0]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Subnormal inputs (routed through Region 1 with x = a * SQRTH subnormal)
@@ -145,7 +133,6 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep]
       steps: [2000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Bit-level stress around key region boundaries (branch selection)
@@ -156,5 +143,4 @@
       - [0x8000000000000FFF, 0x0000000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 

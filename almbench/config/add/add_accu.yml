@@ -1,7 +1,9 @@
 - test_sequence: validation_tests_add
   function: add
   test_sets:
+
   - id: add_range-tests_01
+    variants: [vrsa]
     tests:
      - id: add_001
        description: 'Full value distribution range tests: [-FLT_MAX, -SMALLEST_SUBNORMAL] expstep'
@@ -10,7 +12,6 @@
        - [0xFF7FFFFF, -min_subnormal]
        type: [expstep, expstep]
        steps: [1000, 1000]
-       variants : [ vrsa]
 
      - id: add_002
        description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, FLT_MAX] expstep'
@@ -19,7 +20,6 @@
        - [min_subnormal, max]
        type: [expstep, expstep]
        steps: [1000, 1000]
-       variants : [ vrsa]
 
      - id: add_003
        description: 'Common value usage range tests: [-1000, -SMALLEST_SUBNORMAL] expstep'
@@ -28,7 +28,6 @@
        - [0xC47A0000, -min_subnormal]
        type: [expstep, expstep]
        steps: [5000, 5000]
-       variants : [ vrsa]
 
      - id: add_004
        description: 'Common value usage range tests: [+SMALLEST_SUBNORMAL, +1000] expstep'
@@ -37,7 +36,6 @@
        - [min_subnormal, 0x447A0000]
        type: [expstep, expstep]
        steps: [5000, 5000]
-       variants : [ vrsa]
 
      - id: add_005
        description: 'Common value usage range tests: [-100, +100] linearstep'
@@ -46,7 +44,6 @@
        - [0xC2C80000, 0x42C80000]
        type: [linearstep, linearstep]
        steps: [10000, 10000]
-       variants : [ vrsa]
 
      - id: add_006
        description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -55,7 +52,6 @@
        - [-max_subnormal, max_subnormal]
        type: [linearstep, linearstep]
        steps: [2000, 2000]
-       variants : [ vrsa]
 
      - id: add_007
        description: Test around 0, negative values
@@ -64,7 +60,6 @@
        - [0x80000000, 0x80000FFF]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrsa]
 
      - id: add_008
        description: Test around 0, positive values
@@ -73,7 +68,6 @@
        - [0.0, 0x00000FFF]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrsa]
 
      - id: add_009
        description: Test around -LARGEST_SUBNORMAL
@@ -82,7 +76,6 @@
        - [0x007ff000, 0x00800fff]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrsa]
 
      - id: add_010
        description: Test around +LARGEST_SUBNORMAL
@@ -91,7 +84,6 @@
        - [0x807ff000, 0x80800FFF]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrsa]
 
      - id: add_011
        description: Test around -1.0
@@ -100,7 +92,6 @@
        - [0x3F7FFFFF, 0x3F800FFF]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrsa]
 
      - id: add_012
        description: Test around +1.0
@@ -109,9 +100,11 @@
        - [0xBF7FFFFF, 0xBF800FFF]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrsa]
 
  #Double precision
+  - id: add_range-tests_02
+    variants: [vrda]
+    tests:
      - id: add_001
        description: 'Full value distribution range tests: [-DBL-MAX, -SMALLEST_SUBNORMAL] expstep'
        input:
@@ -119,7 +112,6 @@
        - [0xFFEFFFFFFFFFFFFF, -min_subnormal]
        type: [expstep, expstep]
        steps: [1000, 1000]
-       variants : [ vrda]
 
      - id: add_002
        description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, DBL-MAX] expstep'
@@ -128,7 +120,6 @@
        - [min_subnormal, max]
        type: [expstep, expstep]
        steps: [1000, 1000]
-       variants : [ vrda]
 
      - id: add_003
        description: 'Common value usage range tests: [-1000, -SMALLEST_SUBNORMAL] expstep'
@@ -137,7 +128,6 @@
        - [0xC08F400000000000, -min_subnormal]
        type: [expstep, expstep]
        steps: [5000, 5000]
-       variants : [ vrda]
 
      - id: add_004
        description: 'Common value usage range tests: [+SMALLEST_SUBNORMAL, +1000] expstep'
@@ -146,7 +136,6 @@
        - [min_subnormal, 0x408F400000000000]
        type: [expstep, expstep]
        steps: [5000, 5000]
-       variants : [ vrda]
 
      - id: add_005
        description: 'Common value usage range tests: [-100, +100] linearstep'
@@ -155,7 +144,6 @@
        - [0xC059000000000000, 0x4059000000000000]
        type: [linearstep, linearstep]
        steps: [10000, 10000]
-       variants : [ vrda]
 
      - id: add_006
        description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -164,7 +152,6 @@
        - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
        type: [linearstep, linearstep]
        steps: [2000, 2000]
-       variants : [ vrda]
 
      - id: add_007
        description: Test around 0, negative values
@@ -173,7 +160,6 @@
        - [-0.0, 0x8000000000000FFF]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrda]
 
      - id: add_008
        description: Test around 0, positive values
@@ -182,7 +168,6 @@
        - [0.0, 0x0000000000000FFF]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrda]
 
      - id: add_009
        description: Test around -LARGEST_SUBNORMAL
@@ -191,7 +176,6 @@
        - [0x000FFFFFFFFFF000, 0x0010000000000FFF]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrda]
 
      - id: add_010
        description: Test around +LARGEST_SUBNORMAL
@@ -200,7 +184,6 @@
        - [0x800FFFFFFFFFF000, 0x8010000000000FFF]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrda]
 
      - id: add_011
        description: Test around -1.0
@@ -209,7 +192,6 @@
        - [0x3FEFFFFFFFFFF000, 0x3FF0000000001000]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrda]
 
      - id: add_012
        description: Test around +1.0
@@ -218,7 +200,6 @@
        - [0xBFEFFFFFFFFFED18, 0xBFF0000000000D18]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrda]
 
      - id: add_013
        description: 'Mixed precision test: small and large values'
@@ -227,4 +208,3 @@
        - [0x408F400000000000, 0x408F800000000000]
        type: [bitstep, bitstep]
        steps: [1, 1]
-       variants : [ vrda]

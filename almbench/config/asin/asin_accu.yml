@@ -4,25 +4,23 @@
   test_sets:
   - id: range-tests_01
     description: 'Full value distribution range tests'
+    type: [expstep]
+    steps: [1000]
+    variants: [ss, vrs4, vrs8, vrs16, vrsa ]
     tests:
     - id: asin_001
       description: '[-FLT_MAX, +SMALLEST_SUBNORMAL] expstep'
       input:
       - [-max, -min_subnormal]
-      type: [expstep]
-      steps: [1000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
     - id: asin_002
       description: '[+SMALLEST_SUBNORMAL, +FLT_MAX] expstep'
       input:
       - [min_subnormal, max]
-      type: [expstep]
-      steps: [1000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
   - id: normal-range
     description: 'Common value usage range tests'
+    variants: [ss, vrs4, vrs8, vrs16, vrsa ]
     tests:
     - id: asin_003
       description: 'Test around -1'
@@ -30,7 +28,6 @@
       - [0xBF7FF000, 0xBF800001]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
     - id: asin_004
       description: 'Test around +1'
@@ -38,7 +35,6 @@
       - [0x3F7FF000, 0x3F800001]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
     - id: asin_005
       description: '[-1, +1] linearstep'
@@ -46,10 +42,10 @@
       - [-1.0, 1.0]
       type: [linearstep]
       steps: [10000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
   - id: subnormal-range
     description: 'Subnormal values range tests'
+    variants: [ss, vrs4, vrs8, vrs16, vrsa ]
     tests:
     - id: asin_006
       description: '[-LARGEST_SUBNORMAL, +LARGEST_SUBNORMAL] linearstep'
@@ -57,7 +53,6 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep]
       steps: [1000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
     - id: asin_007
       description: 'Test around 0, negative values'
@@ -65,7 +60,6 @@
       - [0x80000000, 0x800000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
     - id: asin_008
       description: 'Test around 0, positive values'
@@ -73,7 +67,6 @@
       - [0.0, 0x000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
     - id: asin_009
       description: '[-1, -SMALLEST_SUBNORMAL] expstep'
@@ -81,7 +74,6 @@
       - [-1.0, -min_subnormal]
       type: [expstep]
       steps: [100]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
     - id: asin_010
       description: '[+SMALLEST_SUBNORMAL, +1] expstep'
@@ -89,7 +81,6 @@
       - [min_subnormal, 1.0]
       type: [expstep]
       steps: [100]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
     - id: asin_011
       description: 'Test around -LARGEST_SUBNORMAL'
@@ -97,7 +88,6 @@
       - [0x807fff00, 0x808000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
     - id: asin_012
       description: 'Test around +LARGEST_SUBNORMAL'
@@ -105,30 +95,27 @@
       - [0x007fff00, 0x008000ff]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa ]
 
 #Double precision
   - id: range-tests_01
     description: 'Full value distribution range tests'
+    type: [expstep]
+    steps: [1000]
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
     - id: asin_001
       description: '[-DBL-MAX, -SMALLEST_SUBNORMAL] expstep'
       input:
       - [-max, -min_subnormal]
-      type: [expstep]
-      steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: asin_002
       description: '[+SMALLEST_SUBNORMAL, +DBL-MAX] expstep'
       input:
       - [min_subnormal, max]
-      type: [expstep]
-      steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
   - id: normal-range
     description: 'Common value usage range tests'
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
     - id: asin_003
       description: 'Test around -1'
@@ -136,7 +123,6 @@
       - [0xBFEFFFFFFFFFF000, 0xBFF0000000000001]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: asin_004
       description: 'Test around +1'
@@ -144,7 +130,6 @@
       - [0x3FEFFFFFFFFFF000, 0x3FF0000000000001]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: asin_005
       description: '[-1, +1] linearstep'
@@ -152,10 +137,10 @@
       - [-1.0, 1.0]
       type: [linearstep]
       steps: [100]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
   - id: subnormal-range
     description: 'Subnormal values range tests'
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
     - id: asin_006
       description: '[+SMALLEST_SUBNORMAL, +1] expstep'
@@ -163,7 +148,6 @@
       - [min_subnormal, 1.0]
       type: [expstep]
       steps: [100]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: asin_007
       description: '[-1, -SMALLEST_SUBNORMAL] expstep'
@@ -171,7 +155,6 @@
       - [-1.0, -min_subnormal]
       type: [expstep]
       steps: [100]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: asin_008
       description: '[-LARGEST_SUBNORMAL, +LARGEST_SUBNORMAL] linearstep'
@@ -179,7 +162,6 @@
       - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
       type: [linearstep]
       steps: [100]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: asin_009
       description: 'Test around 0, negative values'
@@ -187,7 +169,6 @@
       - [-0.0, 0x8000000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: asin_010
       description: 'Test around 0, positive values'
@@ -195,7 +176,6 @@
       - [0.0, 0x0000000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: asin_011
       description: 'Test around -LARGEST_SUBNORMAL'
@@ -203,7 +183,6 @@
       - [0x800FFFFFFFFFFF00, 0x80100000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: asin_012
       description: 'Test around +LARGEST_SUBNORMAL'
@@ -211,4 +190,3 @@
       - [0x000FFFFFFFFFFF00, 0x00100000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]

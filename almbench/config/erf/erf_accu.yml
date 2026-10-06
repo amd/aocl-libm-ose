@@ -3,6 +3,7 @@
   function: erf
   test_sets:
   - id: range-tests_01
+    variants: [ss, vrs4, vrs8, vrs16, vrsa]
     tests:
     - id: erf_001
       description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, FLT_MAX] expstep'
@@ -10,7 +11,6 @@
       - [min_subnormal, max]
       type: [expstep]
       steps: [10000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_002
       description: 'Full value distribution range tests: [-FLT_MAX, -SMALLEST_SUBNORMAL] expstep'
@@ -18,7 +18,6 @@
       - [-max, -min_subnormal]
       type: [expstep]
       steps: [10000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_003
       description: 'Nominal use range tests: [-10, +10] linearstep'
@@ -26,7 +25,6 @@
       - [-10.0, 10.0]
       type: [linearstep]
       steps: [10000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_004
       description: 'Subnormal values range tests: [0, LARGEST_SUBNORMAL] linearstep'
@@ -34,7 +32,6 @@
       - [0.0, max_subnormal]
       type: [linearstep]
       steps: [5000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_005
       description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, 0] linearstep'
@@ -42,7 +39,6 @@
       - [-max_subnormal, -0.0]
       type: [linearstep]
       steps: [5000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_006
       description: 'Test around positive 0'
@@ -50,7 +46,6 @@
       - [0.0, 0x00000fff]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_007
       description: 'Test around negative 0'
@@ -58,7 +53,6 @@
       - [0x80000000, 0x80000fff]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_008
       description: 'Test around LARGEST_SUBNORMAL'
@@ -66,7 +60,6 @@
       - [0x007ff000, 0x00800fff]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_009
       description: 'Test around -LARGEST_SUBNORMAL'
@@ -74,7 +67,6 @@
       - [0x807ff000, 0x80800fff]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_010
       description: 'Test around +2.0'
@@ -82,7 +74,6 @@
       - [0x3ffff000, 0x40000fff]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: erf_011
       description: 'Test around -2.0'
@@ -90,10 +81,10 @@
       - [0xbffff000, 0xc0000fff]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
 #Double precision
   - id:  range-tests_01
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
     - id: erf_001
       description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, DBL-MAX] expstep'
@@ -101,7 +92,6 @@
       - [min_subnormal, max]
       type: [expstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_002
       description: 'Full value distribution range tests: [-DBL-MAX, -SMALLEST_SUBNORMAL] expstep'
@@ -109,7 +99,6 @@
       - [-max, -min_subnormal]
       type: [expstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_003
       description: 'Nominal use range tests: [-10, +10] linearstep'
@@ -117,7 +106,6 @@
       - [-10.0, 10.0]
       type: [linearstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_004
       description: 'Subnormal values range tests: [0, LARGEST_SUBNORMAL] linearstep'
@@ -125,7 +113,6 @@
       - [0.0, max_subnormal]
       type: [linearstep]
       steps: [5000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_005
       description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, -0] linearstep'
@@ -133,7 +120,6 @@
       - [-max_subnormal, -0.0]
       type: [linearstep]
       steps: [5000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_006
       description: 'Test around positive 0'
@@ -141,7 +127,6 @@
       - [0.0, 0x0000000000000fff]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_007
       description: 'Test around negative 0'
@@ -149,7 +134,6 @@
       - [0x8000000000000000, 0x8000000000000fff]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_008
       description: 'Test around LARGEST_SUBNORMAL'
@@ -157,7 +141,6 @@
       - [0x000ffffffffff000, 0x0010000000000fff]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_009
       description: 'Test around -LARGEST_SUBNORMAL'
@@ -165,7 +148,6 @@
       - [0x800ffffffffff000, 0x8010000000000fff]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_010
       description: 'Test around +2.0'
@@ -173,7 +155,6 @@
       - [0x3ffffffffffff000, 0x4000000000000fff]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erf_011
       description: 'Test around -2.0'
@@ -181,7 +162,4 @@
       - [0xbffffffffffff000, 0xc000000000000fff]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
-
-
 

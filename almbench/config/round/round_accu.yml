@@ -2,6 +2,7 @@
   function: round
   test_sets:
   - id: accu_range-tests_01
+    variants: [ss]
     tests:
     - id: round_001
       description: 'Full value distribution range tests: [-FLT_MAX, -SMALLEST_SUBNORMAL] expstep'
@@ -9,7 +10,6 @@
       - [0xFF7FFFFF, -min_subnormal]
       type: [expstep]
       steps: [10000]
-      variants : [ss]
 
     - id: round_002
       description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, FLT_MAX] expstep'
@@ -17,7 +17,6 @@
       - [min_subnormal, max]
       type: [expstep]
       steps: [10000]
-      variants : [ss]
 
     - id: round_003
       description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -25,7 +24,6 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep]
       steps: [1000]
-      variants : [ss]
 
     - id: round_004
       description: Test around 0, negative values
@@ -33,7 +31,6 @@
       - [0x80000000, 0x800000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss]
 
     - id: round_005
       description: Test around 0, positive values
@@ -41,7 +38,6 @@
       - [0.0, 0x000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss]
 
     - id: round_006
       description: Test around -LARGEST_SUBNORMAL
@@ -49,7 +45,6 @@
       - [0x807ff000, 0x80800FFF]
       type: [bitstep]
       steps: [1]
-      variants : [ss]
 
     - id: round_007
       description: Test around +LARGEST_SUBNORMAL
@@ -57,7 +52,6 @@
       - [0x007ff000, 0x00800fff]
       type: [bitstep]
       steps: [1]
-      variants : [ss]
 
     - id: round_008
       description: Test around -1
@@ -65,7 +59,6 @@
       - [0xBF7FFF00, 0xBF8000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss]
 
     - id: round_009
       description: Test around +1
@@ -73,7 +66,6 @@
       - [0x3F7FFF00, 0x3F8000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss]
 
     - id: round_010
       description: Test around -1.5
@@ -81,7 +73,6 @@
       - [0xBFBFFF00, 0xBFC000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss]
 
     - id: round_011
       description: Test around +1.5
@@ -89,16 +80,17 @@
       - [0x3FBFFF00, 0x3FC000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss]
 
 #Double precision
+  - id: accu_range-tests_02
+    variants: [sd]
+    tests:
     - id: round_001
       description: 'Full value distribution range tests: [-DBL-MAX, -SMALLEST_SUBNORMAL] expstep'
       input:
       - [0xFFeFFFFFFFFFFFFF, -min_subnormal]
       type: [expstep]
       steps: [10000]
-      variants : [sd]
 
     - id: round_002
       description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, DBL-MAX] expstep'
@@ -106,7 +98,6 @@
       - [min_subnormal, max]
       type: [expstep]
       steps: [10000]
-      variants : [sd]
 
     - id: round_003
       description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -114,7 +105,6 @@
       - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
       type: [linearstep]
       steps: [1000]
-      variants : [sd]
 
     - id: round_004
       description: Test around 0, negative values
@@ -122,7 +112,6 @@
       - [-0.0, 0x80000000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd]
 
     - id: round_005
       description: Test around 0, positive values
@@ -130,7 +119,6 @@
       - [0.0, 0x00000000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd]
 
     - id: round_006
       description: Test around -LARGEST_SUBNORMAL
@@ -138,7 +126,6 @@
       - [0x800FFFFFFFFFF000, 0x8010000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd]
 
     - id: round_007
       description: Test around +LARGEST_SUBNORMAL
@@ -146,7 +133,6 @@
       - [0x000FFFFFFFFFF000, 0x0010000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd]
 
     - id: round_008
       description: Test around -1
@@ -154,7 +140,6 @@
       - [0xBFEFFFFFFFFFFF00, 0xBFF00000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd]
 
     - id: round_009
       description: Test around +1
@@ -162,7 +147,6 @@
       - [0x3FEFFFFFFFFFFF00, 0x3FF00000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd]
 
     - id: round_010
       description: Test around -1.5
@@ -170,7 +154,6 @@
       - [0xBFF7FFFFFFFFFF00, 0xBFF80000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd]
 
     - id: round_011
       description: Test around +1.5
@@ -178,4 +161,3 @@
       - [0x3FF7FFFFFFFFFF00, 0x3FF80000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd]

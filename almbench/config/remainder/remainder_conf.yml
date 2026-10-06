@@ -4,12 +4,12 @@
   test_sets:
   - id: special-values
     description: Special values
+    variants: [ss]
     tests:
     # Test case 1: 0
     - id: remainder_ss_001
       description: "remainderf(0, 1.0) = 0"
       api_name: remainder
-      variants: [ss]
       input: [0x00000000, 0x3f800000]
       expect: [0x00000000]
       expect_exception: []
@@ -18,7 +18,6 @@
     - id: remainder_ss_002
       description: "remainderf(-0, 1.0) = -0"
       api_name: remainder
-      variants: [ss]
       input: [0x80000000, 0x3f800000]
       expect: [0x80000000]
       expect_exception: []
@@ -27,7 +26,6 @@
     - id: remainder_ss_003
       description: "remainderf(inf, 1.0) = nan"
       api_name: remainder
-      variants: [ss]
       input: [0x7f800000, 0x3f800000]
       expect: [0x7fc00000]
       expect_exception: [invalidoperation]
@@ -36,7 +34,6 @@
     - id: remainder_ss_004
       description: "remainderf(-inf, 1.0) = nan"
       api_name: remainder
-      variants: [ss]
       input: [0xff800000, 0x3f800000]
       expect: [0x7fc00000]
       expect_exception: [invalidoperation]
@@ -45,7 +42,6 @@
     - id: remainder_ss_005
       description: "remainderf(-nan, 1.0) = nan"
       api_name: remainder
-      variants: [ss]
       input: [0xffc00000, 0x3f800000]
       expect: [0x7fc00000]
       expect_exception: []
@@ -54,7 +50,6 @@
     - id: remainder_ss_006
       description: "remainderf(+nan, 1.0) = nan"
       api_name: remainder
-      variants: [ss]
       input: [0x7fc00000, 0x3f800000]
       expect: [0x7fc00000]
       expect_exception: []
@@ -63,7 +58,6 @@
     - id: remainder_ss_007
       description: "remainderf(max positive subnormal float, 1.0)"
       api_name: remainder
-      variants: [ss]
       input: [0x007fffff, 0x3f800000]
       expect: [0x007fffff]
       expect_exception: []
@@ -72,7 +66,6 @@
     - id: remainder_ss_008
       description: "remainderf(max negative subnormal float, 1.0)"
       api_name: remainder
-      variants: [ss]
       input: [0x807fffff, 0x3f800000]
       expect: [0x807fffff]
       expect_exception: []
@@ -81,7 +74,6 @@
     - id: remainder_ss_009
       description: "remainderf(min positive subnormal float, 1.0)"
       api_name: remainder
-      variants: [ss]
       input: [0x00000001, 0x3f800000]
       expect: [0x00000001]
       expect_exception: []
@@ -90,7 +82,6 @@
     - id: remainder_ss_010
       description: "remainderf(min negative subnormal float, 1.0)"
       api_name: remainder
-      variants: [ss]
       input: [0x80000001, 0x3f800000]
       expect: [0x80000001]
       expect_exception: []
@@ -99,7 +90,6 @@
     - id: remainder_ss_011
       description: "remainderf(5.0, 3.0) = -1.0"
       api_name: remainder
-      variants: [ss]
       input: [0x40a00000, 0x40400000]
       expect: [0xbf800000]
       expect_exception: []
@@ -108,7 +98,6 @@
     - id: remainder_ss_012
       description: "remainderf(-5.0, 3.0) = 1.0"
       api_name: remainder
-      variants: [ss]
       input: [0xc0a00000, 0x40400000]
       expect: [0x3f800000]
       expect_exception: []
@@ -117,7 +106,6 @@
     - id: remainder_ss_013
       description: "remainderf(7.0, 4.0) = -1.0"
       api_name: remainder
-      variants: [ss]
       input: [0x40e00000, 0x40800000]
       expect: [0xbf800000]
       expect_exception: []
@@ -126,7 +114,6 @@
     - id: remainder_ss_014
       description: "remainderf(-7.0, 4.0) = 1.0"
       api_name: remainder
-      variants: [ss]
       input: [0xc0e00000, 0x40800000]
       expect: [0x3f800000]
       expect_exception: []
@@ -135,7 +122,6 @@
     - id: remainder_ss_015
       description: "remainderf(qnan, 1.0) = qnan"
       api_name: remainder
-      variants: [ss]
       input: [0x7fc00000, 0x3f800000]
       expect: [0x7fc00000]
       expect_exception: []
@@ -144,7 +130,6 @@
     - id: remainder_ss_016
       description: "remainderf(snan, 1.0) = qnan"
       api_name: remainder
-      variants: [ss]
       input: [0x7fa00000, 0x3f800000]
       expect: [0x7fc00000]
       expect_exception: [invalidoperation]
@@ -153,7 +138,6 @@
     - id: remainder_ss_017
       description: "remainderf(1.0, 0) = nan"
       api_name: remainder
-      variants: [ss]
       input: [0x3f800000, 0x00000000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
@@ -161,7 +145,6 @@
     - id: remainder_ss_018
       description: "remainderf(1.0, -0) = nan"
       api_name: remainder
-      variants: [ss]
       input: [0x3f800000, 0x80000000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
@@ -173,290 +156,246 @@
       input: [0x41200000, 0x40400000]
       expect: [0x3F800000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_002
       description: ""
       input: [0xFFDBC0B7, 0x8367E3B0]
       expect: [0xFFDBC0B7]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_003
       description: ""
       input: [0x7FB00000, 0x7FB00000]
       expect: [0x7FF00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_004
       description: ""
       input: [0xFFB00000, 0x7FF00000]
       expect: [0xFFF00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_005
       description: ""
       input: [0x7FC00001, 0xFFF00000]
       expect: [0x7FC00001]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_006
       description: ""
       input: [0xFFC00001, 0x7FF00000]
       expect: [0xFFC00001]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_007
       description: ""
       input: [0x7FF00000, 0x7FF00000]
       expect: [0x7FF00000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_008
       description: ""
       input: [0xFFF00000, 0x7FB00000]
       expect: [0xFFF00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_009
       description: ""
       input: [0x7F800000, 0x7F800000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_010
       description: ""
       input: [0xFF800000, 0xFF800000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_011
       description: ""
       input: [0xFF800000, 0xFFB00000]
       expect: [0xFFF00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_012
       description: ""
       input: [0xFF800000, 0xFFF00000]
       expect: [0xFFF00000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_013
       description: ""
       input: [0x7F800000, 0x3F800000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_014
       description: ""
       input: [0xFF800000, 0xBF800000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_015
       description: ""
       input: [0x7F800000, 0x00000000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_016
       description: ""
       input: [0xFF800000, 0x80000000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_017
       description: ""
       input: [0x3F800000, 0x7FB00000]
       expect: [0x7FF00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_018
       description: ""
       input: [0xBF800000, 0xFFF00000]
       expect: [0xFFF00000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_019
       description: ""
       input: [0x00000000, 0x7FB00000]
       expect: [0x7FF00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_020
       description: ""
       input: [0x80000000, 0xFFF00000]
       expect: [0xFFF00000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_021
       description: ""
       input: [0x007FFFFF, 0x007FFFFF]
       expect: [0x00000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_022
       description: ""
       input: [0x007FFFFF, 0x807FFFFF]
       expect: [0x00000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_023
       description: ""
       input: [0x007FFFFF, 0x00000001]
       expect: [0x00000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_024
       description: ""
       input: [0x007FFFFF, 0x80000001]
       expect: [0x00000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_025
       description: ""
       input: [0x00000001, 0x007FFFFF]
       expect: [0x00000001]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_026
       description: ""
       input: [0x00000001, 0x807FFFFF]
       expect: [0x00000001]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_027
       description: ""
       input: [0x00000001, 0x00000001]
       expect: [0x00000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_028
       description: ""
       input: [0x00000001, 0x80000001]
       expect: [0x00000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_029
       description: ""
       input: [0x007FFFFF, 0x00800000]
       expect: [0x80000001]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_030
       description: ""
       input: [0x00000001, 0xFF7FFFFF]
       expect: [0x00000001]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_031
       description: ""
       input: [0xFF7FFFFF, 0x00000001]
       expect: [0x80000000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_032
       description: ""
       input: [0x00800000, 0x807FFFFF]
       expect: [0x00000001]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_033
       description: ""
       input: [0x007FFFFF, 0x3F800000]
       expect: [0x007FFFFF]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_034
       description: ""
       input: [0x00000001, 0xBF800000]
       expect: [0x00000001]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_035
       description: ""
       input: [0x007FFFFF, 0x00000000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_036
       description: ""
       input: [0x00000001, 0x80000000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_037
       description: ""
       input: [0x7F7FFFFF, 0x3F800000]
       expect: [0x00000000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_038
       description: ""
       input: [0x00800000, 0xBF800000]
       expect: [0x00800000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_039
       description: ""
       input: [0x7F7FFFFF, 0x00000000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_040
       description: ""
       input: [0x00800000, 0x80000000]
       expect: [0x7FC00000]
       expect_exception: [invalidoperation]
-      variants: [ss]
     - id: remainder_gtest_ss_041
       description: ""
       input: [0x40490FD8, 0xC0490FD8]
       expect: [0x00000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_042
       description: ""
       input: [0xBFC90FDB, 0x3FC90FDB]
       expect: [0x80000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_043
       description: ""
       input: [0x3F800000, 0x7F800000]
       expect: [0x3F800000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_044
       description: ""
       input: [0xBF800000, 0x7F800000]
       expect: [0xBF800000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_045
       description: ""
       input: [0x80000000, 0xA8117A2E]
       expect: [0x80000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_046
       description: ""
       input: [0xC0800000, 0x40000000]
       expect: [0x80000000]
       expect_exception: []
-      variants: [ss]
     - id: remainder_gtest_ss_047
       description: ""
       input: [0x7FF00000, 0x00000000]
       expect: [0x7FF00000]
       expect_exception: []
-      variants: [ss]
 #-------------------------------------------
 # Double precision tests
     # Test case 1: 0 (double)
+  - id: special-values_g2
+    description: Special values
+    variants: [sd]
+    tests:
     - id: remainder_sd_001
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x0000000000000000, 0x3ff0000000000000]
       expect: [0x0000000000000000]
       expect_exception: []
@@ -465,7 +404,6 @@
     - id: remainder_sd_002
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x8000000000000000, 0x3ff0000000000000]
       expect: [0x8000000000000000]
       expect_exception: []
@@ -474,7 +412,6 @@
     - id: remainder_sd_003
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x7ff0000000000000, 0x3ff0000000000000]
       expect: [0x7ff8000000000000]
       expect_exception: [invalidoperation]
@@ -483,7 +420,6 @@
     - id: remainder_sd_004
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0xfff0000000000000, 0x3ff0000000000000]
       expect: [0x7ff8000000000000]
       expect_exception: [invalidoperation]
@@ -492,7 +428,6 @@
     - id: remainder_sd_005
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0xfff8000000000000, 0x3ff0000000000000]
       expect: [0x7ff8000000000000]
       expect_exception: []
@@ -501,7 +436,6 @@
     - id: remainder_sd_006
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x7ff8000000000000, 0x3ff0000000000000]
       expect: [0x7ff8000000000000]
       expect_exception: []
@@ -510,7 +444,6 @@
     - id: remainder_sd_007
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x000fffffffffffff, 0x3ff0000000000000]
       expect: [0x000fffffffffffff]
       expect_exception: []
@@ -519,7 +452,6 @@
     - id: remainder_sd_008
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x800fffffffffffff, 0x3ff0000000000000]
       expect: [0x800fffffffffffff]
       expect_exception: []
@@ -528,7 +460,6 @@
     - id: remainder_sd_009
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x0000000000000001, 0x3ff0000000000000]
       expect: [0x0000000000000001]
       expect_exception: []
@@ -537,7 +468,6 @@
     - id: remainder_sd_010
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x8000000000000001, 0x3ff0000000000000]
       expect: [0x8000000000000001]
       expect_exception: []
@@ -546,7 +476,6 @@
     - id: remainder_sd_011
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x4014000000000000, 0x4008000000000000]
       expect: [0xbff0000000000000]
       expect_exception: []
@@ -555,7 +484,6 @@
     - id: remainder_sd_012
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0xc014000000000000, 0x4008000000000000]
       expect: [0x3ff0000000000000]
       expect_exception: []
@@ -564,7 +492,6 @@
     - id: remainder_sd_013
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x401c000000000000, 0x4010000000000000]
       expect: [0xbff0000000000000]
       expect_exception: []
@@ -573,7 +500,6 @@
     - id: remainder_sd_014
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0xc01c000000000000, 0x4010000000000000]
       expect: [0x3ff0000000000000]
       expect_exception: []
@@ -582,7 +508,6 @@
     - id: remainder_sd_015
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x7ff8000000000000, 0x3ff0000000000000]
       expect: [0x7ff8000000000000]
       expect_exception: []
@@ -591,7 +516,6 @@
     - id: remainder_sd_016
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x7ff4000000000001, 0x3ff0000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
@@ -600,7 +524,6 @@
     - id: remainder_sd_017
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x3ff0000000000000, 0x0000000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
@@ -608,7 +531,6 @@
     - id: remainder_sd_018
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x3ff0000000000000, 0x8000000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
@@ -617,7 +539,6 @@
     - id: remainder_sd_019
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0x4004000000000000, 0x3ff0000000000000]
       expect: [0x3FE0000000000000]
       expect_exception: []
@@ -625,7 +546,6 @@
     - id: remainder_sd_020
       description: ""
       api_name: remainder
-      variants: [sd]
       input: [0xc004000000000000, 0x3ff0000000000000]
       expect: [0xBFE0000000000000]
       expect_exception: []
@@ -637,287 +557,239 @@
       input: [0xFFF6411204576B2B, 0xC1CBE9622D66FF38]
       expect: [0xFFFE411204576B2B]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_002
       description: ""
       input: [0x7FF4001000000000, 0x7FF4001000000000]
       expect: [0x7FFC001000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_003
       description: ""
       input: [0xFFF2000000000000, 0x7FF87FF7FDEDFFFF]
       expect: [0xFFFA000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_004
       description: ""
       input: [0x7FF8000000000001, 0xFFF8000000000000]
       expect: [0x7FF8000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_005
       description: ""
       input: [0xFFF8000000000001, 0x7FF87FF7FDEDFFFF]
       expect: [0xFFF8000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_006
       description: ""
       input: [0x7FF87FF7FDEDFFFF, 0x7FF87FF7FDEDFFFF]
       expect: [0x7FF87FF7FDEDFFFF]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_007
       description: ""
       input: [0xFFF8000000000000, 0x7FF4001000000000]
       expect: [0xFFF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_008
       description: ""
       input: [0x7FF0000000000000, 0x7FF0000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_009
       description: ""
       input: [0xFFF0000000000000, 0xFFF0000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_010
       description: ""
       input: [0xFFF0000000000000, 0xFFF2000000000000]
       expect: [0xFFFA000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_011
       description: ""
       input: [0xFFF0000000000000, 0xFFF8000000000000]
       expect: [0xFFF8000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_012
       description: ""
       input: [0x7FF0000000000000, 0x3FF0000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_013
       description: ""
       input: [0xFFF0000000000000, 0xBFF0000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_014
       description: ""
       input: [0x7FF0000000000000, 0x0000000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_015
       description: ""
       input: [0xFFF0000000000000, 0x8000000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_016
       description: ""
       input: [0x3FF0000000000000, 0x7FF4001000000000]
       expect: [0x7FFC001000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_017
       description: ""
       input: [0xBFF0000000000000, 0xFFF8000000000000]
       expect: [0xFFF8000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_018
       description: ""
       input: [0x0000000000000000, 0x7FF4001000000000]
       expect: [0x7FFC001000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_019
       description: ""
       input: [0x8000000000000000, 0xFFF8000000000000]
       expect: [0xFFF8000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_020
       description: ""
       input: [0x000FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
       expect: [0x0000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_021
       description: ""
       input: [0x000FFFFFFFFFFFFF, 0x800FFFFFFFFFFFFF]
       expect: [0x0000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_022
       description: ""
       input: [0x000FFFFFFFFFFFFF, 0x000000000002711E]
       expect: [0x800000000000E907]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_023
       description: ""
       input: [0x000FFFFFFFFFFFFF, 0x0000000000000001]
       expect: [0x8000000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_024
       description: ""
       input: [0x000FFFFFFFFFFFFF, 0x8000000000000001]
       expect: [0x8000000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_025
       description: ""
       input: [0x0000000000000001, 0x000FFFFFFFFFFFFF]
       expect: [0x0000000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_026
       description: ""
       input: [0x0000000000000001, 0x800FFFFFFFFFFFFF]
       expect: [0x0000000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_027
       description: ""
       input: [0x0000000000000001, 0x0000000000000001]
       expect: [0x0000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_028
       description: ""
       input: [0x0000000000000001, 0x8000000000000001]
       expect: [0x0000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_029
       description: ""
       input: [0x000FFFFFFFFFFFFF, 0x0010000000000000]
       expect: [0x8000000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_030
       description: ""
       input: [0x8000000000000001, 0xFFEFFFFFFFFFFFFF]
       expect: [0x8000000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_031
       description: ""
       input: [0x0000000000000001, 0xFFEFFFFFFFFFFFFF]
       expect: [0x0000000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_032
       description: ""
       input: [0x7FEFFFFFFFFFFFFF, 0x0000000000000001]
       expect: [0x0000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_033
       description: ""
       input: [0x0010000000000000, 0x800FFFFFFFFFFFFF]
       expect: [0x0000000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_034
       description: ""
       input: [0x000FFFFFFFFFFFFF, 0x3FF0000000000000]
       expect: [0x000FFFFFFFFFFFFF]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_035
       description: ""
       input: [0x0000000000000001, 0xBFF0000000000000]
       expect: [0x0000000000000001]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_036
       description: ""
       input: [0x000FFFFFFFFFFFFF, 0x0000000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_037
       description: ""
       input: [0x0000000000000001, 0x8000000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_038
       description: ""
       input: [0x7FEFFFFFFFFFFFFF, 0x3FF0000000000000]
       expect: [0x0000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_039
       description: ""
       input: [0x0010000000000000, 0xBFF0000000000000]
       expect: [0x0010000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_040
       description: ""
       input: [0x7FEFFFFFFFFFFFFF, 0x0000000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_041
       description: ""
       input: [0x0010000000000000, 0x8000000000000000]
       expect: [0x7FF8000000000000]
       expect_exception: [invalidoperation]
-      variants: [sd]
     - id: remainder_gtest_sd_042
       description: ""
       input: [0x400921FB54442D18, 0xC00921FB54442D18]
       expect: [0x0000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_043
       description: ""
       input: [0xBFF921FB60000000, 0x3FF921FB60000000]
       expect: [0x8000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_044
       description: ""
       input: [0x3FF0000000000000, 0x7FF0000000000000]
       expect: [0x3FF0000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_045
       description: ""
       input: [0xBFF0000000000000, 0x7FF0000000000000]
       expect: [0xBFF0000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_046
       description: ""
       input: [0x8000000000000000, 0xA8117A2E00000000]
       expect: [0x8000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_047
       description: ""
       input: [0xC010000000000000, 0x4000000000000000]
       expect: [0x8000000000000000]
       expect_exception: []
-      variants: [sd]
     - id: remainder_gtest_sd_048
       description: ""
       input: [0x7FF87FF7FDEDFFFF, 0x0000000000000000]
       expect: [0x7FF87FF7FDEDFFFF]
       expect_exception: []
-      variants: [sd]
 #-------------------------------------------

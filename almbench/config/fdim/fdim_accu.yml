@@ -2,6 +2,7 @@
   function: fdim
   test_sets:
   - id: range-tests_01
+    variants: [ss]
     tests:
     - id: fdim_001
       description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, FLT_MAX] expstep'
@@ -10,7 +11,6 @@
       - [min_subnormal, max]
       type: [expstep, expstep]
       steps: [1000, 1000]
-      variants : [ss]
 
     - id: fdim_002
       description: 'Full value distribution range tests: [-FLT_MAX, -SMALLEST_SUBNORMAL] expstep'
@@ -19,7 +19,6 @@
       - [-max, -min_subnormal]
       type: [expstep, expstep]
       steps: [1000, 1000]
-      variants : [ss]
 
     - id: fdim_003
       description: 'Subnormal values range tests: [0, LARGEST_SUBNORMAL] linearstep'
@@ -28,7 +27,6 @@
       - [0.0, max_subnormal]
       type: [linearstep, linearstep]
       steps: [500, 500]
-      variants : [ss]
 
     - id: fdim_004
       description: 'Test around 0'
@@ -37,7 +35,6 @@
       - [0.0, 0x000000FF]
       type: [bitstep, bitstep]
       steps: [1, 1]
-      variants : [ss]
 
     - id: fdim_005
       description: 'Test around LARGEST_SUBNORMAL'
@@ -46,7 +43,6 @@
       - [0x007FFF00, 0x008000FF]
       type: [bitstep, bitstep]
       steps: [1, 1]
-      variants : [ss]
 
     - id: fdim_006
       description: 'Test around 1'
@@ -55,8 +51,10 @@
       - [0x3F7FFF00, 0x3F8000FF]
       type: [bitstep, bitstep]
       steps: [1, 1]
-      variants : [ss]
 #Double precision
+  - id: range-tests_02
+    variants: [sd]
+    tests:
     - id: fdim_001
       description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, DBL-MAX] expstep'
       input:
@@ -64,7 +62,6 @@
       - [min_subnormal, max]
       type: [expstep, expstep]
       steps: [1000, 1000]
-      variants : [sd]
 
     - id: fdim_002
       description: 'Full value distribution range tests: [-DBL-MAX, -SMALLEST_SUBNORMAL] expstep'
@@ -73,7 +70,6 @@
       - [-max, -min_subnormal]
       type: [expstep, expstep]
       steps: [1000, 1000]
-      variants : [sd]
 
     - id: fdim_003
       description: 'Subnormal values range tests: [0, LARGEST_SUBNORMAL] linearstep'
@@ -82,7 +78,6 @@
       - [0.0, 0x000FFFFFFFFFFFFF]
       type: [linearstep, linearstep]
       steps: [500, 500]
-      variants : [sd]
 
     - id: fdim_004
       description: 'Test around 0'
@@ -91,7 +86,6 @@
       - [0.0, 0x00000000000000FF]
       type: [bitstep, bitstep]
       steps: [1, 1]
-      variants : [sd]
 
     - id: fdim_005
       description: 'Test around LARGEST_SUBNORMAL'
@@ -100,7 +94,6 @@
       - [0x000FFFFFFFFFFF00, 0x00100000000000FF]
       type: [bitstep, bitstep]
       steps: [1, 1]
-      variants : [sd]
 
     - id: fdim_006
       description: 'Test around 1'
@@ -109,6 +102,4 @@
       - [0x3FEFFFFFFFFFFF00, 0x3FF00000000000FF]
       type: [bitstep, bitstep]
       steps: [1, 1]
-      variants : [sd]
-
 

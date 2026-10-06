@@ -1,7 +1,9 @@
 - test_sequence: validation_tests_tan
   function: tan
   test_sets:
+
   - id: accu_range-tests_01
+    variants: [ss, vrs4, vrs8, vrs16, vrsa]
     tests:
      - id: tan_001
        description: 'Full value distribution range tests: [-FLT_MAX, -SMALLEST_SUBNORMAL] expstep'
@@ -9,7 +11,6 @@
        - [0xFF7FFFFF, -min_subnormal]
        type: [expstep]
        steps: [10000]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_002
        description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, FLT_MAX] expstep'
@@ -17,7 +18,6 @@
        - [min_subnormal, max]
        type: [expstep]
        steps: [10000]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_003
        description: 'Common value usage range tests: [-pi/2, -SMALLEST_SUBNORMAL] expstep'
@@ -25,7 +25,6 @@
        - [0xBFC90FDB, -min_subnormal]
        type: [expstep]
        steps: [10000]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_004
        description: 'Common value usage range tests: [+SMALLEST_SUBNORMAL, +pi/2] expstep'
@@ -33,7 +32,6 @@
        - [min_subnormal, 0x3FC90FDB]
        type: [expstep]
        steps: [10000]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_005
        description: 'Common value usage range tests: [-pi/2, +pi/2] linearstep'
@@ -41,7 +39,6 @@
        - [0xBFC90FDB, 0x3FC90FDB]
        type: [linearstep]
        steps: [10000]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_006
        description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -49,7 +46,6 @@
        - [-max_subnormal, max_subnormal]
        type: [linearstep]
        steps: [2000]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_007
        description: Test around 0, negative values
@@ -57,7 +53,6 @@
        - [0x80000000, 0x80000FFF]
        type: [bitstep]
        steps: [1]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_008
        description: Test around 0, positive values
@@ -65,7 +60,6 @@
        - [0.0, 0x00000FFF]
        type: [bitstep]
        steps: [1]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_009
        description: Test around -LARGEST_SUBNORMAL
@@ -73,7 +67,6 @@
        - [0x807ff000, 0x80800FFF]
        type: [bitstep]
        steps: [1]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_010
        description: Test around +LARGEST_SUBNORMAL
@@ -81,7 +74,6 @@
        - [0x007ff000, 0x00800fff]
        type: [bitstep]
        steps: [1]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_011
        description: Test around -pi/2
@@ -89,7 +81,6 @@
        - [0xBFC8FFDB, 0xBFC91FDB]
        type: [bitstep]
        steps: [1]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
      - id: tan_012
        description: Test around +pi/2
@@ -97,16 +88,17 @@
        - [0x3FC8FFDB, 0x3FC91FDB]
        type: [bitstep]
        steps: [1]
-       variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
  #Double precision
+  - id: accu_range-tests_02
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
+    tests:
      - id: tan_001
        description: 'Full value distribution range tests: [-DBL-MAX, -SMALLEST_SUBNORMAL] expstep'
        input:
        - [0xFFeFFFFFFFFFFFFF, -min_subnormal]
        type: [expstep]
        steps: [10000]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_002
        description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, DBL-MAX] expstep'
@@ -114,7 +106,6 @@
        - [min_subnormal, max]
        type: [expstep]
        steps: [10000]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_003
        description: 'Common value usage range tests: [-pi/2, -SMALLEST_SUBNORMAL] expstep'
@@ -122,7 +113,6 @@
        - [0xBFF921FB54442D18, -min_subnormal]
        type: [expstep]
        steps: [10000]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_004
        description: 'Common value usage range tests: [+SMALLEST_SUBNORMAL, +pi/2] expstep'
@@ -130,7 +120,6 @@
        - [min_subnormal, 0x3FF921FB54442D18]
        type: [expstep]
        steps: [10000]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_005
        description: 'Common value usage range tests: [-pi/2, +pi/2] linearstep'
@@ -138,7 +127,6 @@
        - [0xBFF921FB54442D18, 0x3FF921FB54442D18]
        type: [linearstep]
        steps: [10000]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_006
        description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -146,7 +134,6 @@
        - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
        type: [linearstep]
        steps: [2000]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_007
        description: Test around 0, negative values
@@ -154,7 +141,6 @@
        - [-0.0, 0x8000000000000FFF]
        type: [bitstep]
        steps: [1]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_008
        description: Test around 0, positive values
@@ -162,7 +148,6 @@
        - [0.0, 0x0000000000000FFF]
        type: [bitstep]
        steps: [1]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_009
        description: Test around -LARGEST_SUBNORMAL
@@ -170,7 +155,6 @@
        - [0x800FFFFFFFFFF000, 0x8010000000000FFF]
        type: [bitstep]
        steps: [1]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_010
        description: Test around +LARGEST_SUBNORMAL
@@ -178,7 +162,6 @@
        - [0x000FFFFFFFFFF000, 0x0010000000000FFF]
        type: [bitstep]
        steps: [1]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_011
        description: Test around -1
@@ -186,7 +169,6 @@
        - [0xBFF921FB54441D18, 0xBFF921FB54443D18]
        type: [bitstep]
        steps: [1]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_012
        description: Test around +1
@@ -194,7 +176,6 @@
        - [0x3FF921FB54441D18, 0x3FF921FB54443D18]
        type: [bitstep]
        steps: [1]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
 
      - id: tan_013
        description: 'Bugfix range test: x around 1.7765241907548024E+269'
@@ -202,8 +183,4 @@
        - [0x77D58588F8CD9276, 0x77D58588F8CDB276]
        type: [bitstep]
        steps: [1]
-       variants : [sd, vrd2, vrd4, vrd8, vrda]
-
-
-
 

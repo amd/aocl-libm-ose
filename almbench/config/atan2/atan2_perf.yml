@@ -3,82 +3,63 @@
   timing_enabled: true
   test_sets:
   - id: range-tests_01
+    type: [linearstep, linearstep]
+    steps: [100, 100]
+    variants: [ss]
     tests:
 # Single Precision
     - id: atan2_001
       description: 'Negative values: x, y in [-FLT_MAX, -SMALLEST_SUBNORMAL], linearstep'
       input: [[-max, -min_subnormal], [-max, -min_subnormal]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [ss]
 
     - id: atan2_002
       description: 'Mixed values: x in [-FLT_MAX, -SMALLEST_SUBNORMAL], y in [SMALLEST_SUBNORMAL, FLT_MAX], linearstep'
       input: [[-max, -min_subnormal], [min_subnormal, max]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [ss]
 
     - id: atan2_003
       description: 'Mixed values: x in [SMALLEST_SUBNORMAL, FLT_MAX], y in [-FLT_MAX, -SMALLEST_SUBNORMAL], linearstep'
       input: [[min_subnormal, max], [-max, -min_subnormal]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [ss]
 
     - id: atan2_004
       description: 'Positive values: x, y in [SMALLEST_SUBNORMAL, FLT_MAX], linearstep'
       input: [[min_subnormal, max], [min_subnormal, max]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [ss]
 
     - id: atan2_005
       description: 'x, y in [-min_subnormal, min_subnormal], linearstep'
       input: [[-min_subnormal, min_subnormal],[-min_subnormal, min_subnormal]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [ss]
 
 # double Precision
+  - id: range-tests_02
+    type: [linearstep, linearstep]
+    steps: [100, 100]
+    variants: [sd]
+    tests:
     - id: atan2_001
       description: 'Negative values: x, y in [-DBL_MAX, -SMALLEST_SUBNORMAL], linearstep'
       input: [[-max, -min_subnormal], [-max, -min_subnormal]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [sd]
 
     - id: atan2_002
       description: 'Mixed values: x in [-DBL_MAX, -SMALLEST_SUBNORMAL], y in [SMALLEST_SUBNORMAL, DBL_MAX], linearstep'
       input: [[-max, -min_subnormal], [min_subnormal, max]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [sd]
 
     - id: atan2_003
       description: 'Mixed values: x in [SMALLEST_SUBNORMAL, DBL_MAX], y in [-DBL_MAX, -SMALLEST_SUBNORMAL], linearstep'
       input: [[min_subnormal, max], [-max, -min_subnormal]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [sd]
 
     - id: atan2_004
       description: 'Positive values: x, y in [SMALLEST_SUBNORMAL, DBL_MAX], linearstep'
       input: [[min_subnormal, max], [min_subnormal, max]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [sd]
 
     - id: atan2_005
       description: 'x, y in [-min_subnormal, min_subnormal], linearstep'
       input: [[-min_subnormal, min_subnormal],[-min_subnormal, min_subnormal]]
-      type: [linearstep, linearstep]
-      steps: [100, 100]
-      variants : [sd]
 
 # Double precision binade zones, quadrants and multi-range mixes.
   - id: binade-zone-tests
     description: 'Binade zone performance tests (double precision, Q1: +y, +x)'
+    uth: ["2.5"]
+    warmup: 1000
+    batch_size: 10000
     tests:
     # Z0: subnormal ratio (0, 2^-1022)  atan(r) ≈ r, subnormal region
     - id: atan2_z00
@@ -89,9 +70,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x0000000000000001, 0x000FFFFFFFFFFFFF]
         type: linearstep
@@ -107,9 +85,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x0010000000000000, 0x0FF0000000000000]
         type: expstep
@@ -125,9 +100,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x0FF0000000000000, 0x1FF0000000000000]
         type: expstep
@@ -143,9 +115,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x1FF0000000000000, 0x2FF0000000000000]
         type: expstep
@@ -161,9 +130,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x2FF0000000000000, 0x37F0000000000000]
         type: expstep
@@ -179,9 +145,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x37F0000000000000, 0x3BF0000000000000]
         type: expstep
@@ -197,9 +160,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x3BF0000000000000, 0x3DF0000000000000]
         type: expstep
@@ -215,9 +175,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x3DF0000000000000, 0x3EF0000000000000]
         type: expstep
@@ -233,9 +190,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x3EF0000000000000, 0x3F70000000000000]
         type: expstep
@@ -251,9 +205,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x3F70000000000000, 0x3FB0000000000000]
         type: expstep
@@ -269,9 +220,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x3FB0000000000000, 0x3FF0000000000000]
         type: expstep
@@ -287,9 +235,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [1.0, 2.0]
         type: expstep
@@ -305,9 +250,6 @@
       type: [derived, expstep]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [2.0, 8.0]
         type: expstep
@@ -327,9 +269,6 @@
       type: [derived, random]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x0000000000000001, 2.0]
         type: expstep
@@ -345,9 +284,6 @@
       type: [derived, random]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x0000000000000001, 2.0]
         type: expstep
@@ -363,9 +299,6 @@
       type: [derived, random]
       steps: [500, 500]
       variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       derived:
         range: [0x0000000000000001, 2.0]
         type: expstep
@@ -382,9 +315,6 @@
         refs: [atan2_z07, atan2_z08, atan2_z09, atan2_z10, atan2_z11,
                atan2_z12]
       variants: [vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       steps_mr: 5000
 
     # Multi-range mix: all zones and quadrants
@@ -396,7 +326,4 @@
                atan2_z10, atan2_z11, atan2_z12, atan2_q2, atan2_q3,
                atan2_q4]
       variants: [vrd2, vrd4, vrd8]
-      uth: ["2.5"]
-      warmup: 1000
-      batch_size: 10000
       steps_mr: 5000

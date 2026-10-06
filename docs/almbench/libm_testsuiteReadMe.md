@@ -559,6 +559,23 @@ The `master.yml` file provides flexible test execution across multiple APIs and 
 ./libm_runner.x ../path/to/shim/libshimamd.so almbench/config/master.yml acos --verbose-mode
 ```
 
+#### Hierarchical fields
+
+A test file can set shared fields once. A value on a more specific node replaces the whole key. Lists are not merged.
+
+Precedence, from lowest to highest:
+
+1. `common:` or `defaults:` on a master file, or a `common:` / `defaults:` item in a test-file list. A list item applies to every block in that list.
+2. `common:` or `defaults:` on a test block, then other keys on that block (`type`, `steps`, `variants`, and so on).
+3. `common:` or `defaults:` on a `test_set`, then other keys on that `test_set`. This `common:` applies only to tests in that set.
+4. Keys on the test itself.
+
+`uth` entries line up with `variants` by index. A test that sets `variants` and does not set `uth` uses the default threshold: 0.5 for `ss` and `sd`, and 4.0 for every other variant. `uth` cannot be longer than `variants`.
+
+Inheritable keys are `type`, `steps`, `steps_mr`, `variants`, `uth`, `warmup`, `batch_size`, and `derived`. Throughput versus latency is selected with `--perf-mode`, not with a YAML key.
+
+Setting `variants: ~` on a test clears an inherited variant list.
+
 ---
 
 ## Roadmap

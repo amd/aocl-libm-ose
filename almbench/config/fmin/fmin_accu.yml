@@ -2,6 +2,7 @@
   function: fmin
   test_sets:
   - id: range-tests_01
+    variants: [ss, vrsa]
     tests:
     - id: fmin_001
       description: 'Full value distribution range tests: x in [-FLT_MAX, -SMALLEST_SUBNORMAL], y in [-FLT_MAX, -SMALLEST_SUBNORMAL]
@@ -11,7 +12,6 @@
       - [0xFF7FFFFF, -min_subnormal]
       type: [expstep, expstep]
       steps: [100, 100]
-      variants : [ss, vrsa]
 
     - id: fmin_002
       description: 'Full value distribution range tests: x in [SMALLEST_SUBNORMAL, +FLT_MAX], y in [-FLT_MAX, -SMALLEST_SUBNORMAL]
@@ -21,7 +21,6 @@
       - [0xFF7FFFFF, -min_subnormal]
       type: [expstep, expstep]
       steps: [100, 100]
-      variants : [ss, vrsa]
 
     - id: fmin_003
       description: 'Full value distribution range tests: x in [-FLT_MAX, -SMALLEST_SUBNORMAL], y in [SMALLEST_SUBNORMAL, +FLT_MAX]
@@ -31,7 +30,6 @@
       - [min_subnormal, max]
       type: [expstep, expstep]
       steps: [100, 100]
-      variants : [ss, vrsa]
 
     - id: fmin_004
       description: 'Full value distribution range tests: x in [SMALLEST_SUBNORMAL, +FLT_MAX], y in [SMALLEST_SUBNORMAL, +FLT_MAX]
@@ -41,7 +39,6 @@
       - [min_subnormal, max]
       type: [expstep, expstep]
       steps: [100, 100]
-      variants : [ss, vrsa]
 
     - id: fmin_005
       description: 'Subnormal values range tests: x, y in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep '
@@ -50,7 +47,6 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep, linearstep]
       steps: [100, 100]
-      variants : [ss, vrsa]
 
     - id: fmin_006
       description: Test around 0, x is negativ, y is negative
@@ -59,7 +55,6 @@
       - [0x80000000, 0x80000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss, vrsa]
 
     - id: fmin_007
       description: Test around 0, x is positive, y is negative
@@ -68,7 +63,6 @@
       - [0x80000000, 0x80000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss, vrsa]
 
     - id: fmin_008
       description: Test around 0, x is negativ, y is positive
@@ -77,7 +71,6 @@
       - [0.0, 0x00000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss, vrsa]
 
     - id: fmin_009
       description: Test around 0, x is positive, y is positive
@@ -86,7 +79,6 @@
       - [0.0, 0x00000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss, vrsa]
 
     - id: fmin_010
       description: Test around +/- LARGEST_SUBNORMAL
@@ -95,7 +87,6 @@
       - [0x807ff000, 0x80800FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss, vrsa]
 
     - id: fmin_011
       description: Test around +/- LARGEST_SUBNORMAL
@@ -104,7 +95,6 @@
       - [0x807ff000, 0x80800FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss, vrsa]
 
     - id: fmin_012
       description: Test around +/- LARGEST_SUBNORMAL
@@ -113,7 +103,6 @@
       - [0x007ff000, 0x00800fff]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss, vrsa]
 
     - id: fmin_013
       description: Test around +/- LARGEST_SUBNORMAL
@@ -122,9 +111,11 @@
       - [0x007ff000, 0x00800fff]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss, vrsa]
 
 #Double precision
+  - id: range-tests_02
+    variants: [sd ,vrda]
+    tests:
     - id: fmin_001
       description: 'Full value distribution range tests: x in [-DBL-MAX, -SMALLEST_SUBNORMAL], y in [-DBL-MAX, -SMALLEST_SUBNORMAL]
         expstep'
@@ -133,7 +124,6 @@
       - [0xFFeFFFFFFFFFFFFF, -min_subnormal]
       type: [expstep, expstep]
       steps: [100, 100]
-      variants : [sd ,vrda]
 
     - id: fmin_002
       description: 'Full value distribution range tests: x in [SMALLEST_SUBNORMAL, +DBL-MAX], y in [-DBL-MAX, -SMALLEST_SUBNORMAL]
@@ -143,7 +133,6 @@
       - [0xFFeFFFFFFFFFFFFF, -min_subnormal]
       type: [expstep, expstep]
       steps: [100, 100]
-      variants : [sd ,vrda]
 
     - id: fmin_003
       description: 'Full value distribution range tests: x in [-DBL-MAX, -SMALLEST_SUBNORMAL], y in [SMALLEST_SUBNORMAL, +DBL-MAX]
@@ -153,7 +142,6 @@
       - [min_subnormal, max]
       type: [expstep, expstep]
       steps: [100, 100]
-      variants : [sd ,vrda]
 
     - id: fmin_004
       description: 'Full value distribution range tests: x in [SMALLEST_SUBNORMAL, +DBL-MAX], y in [SMALLEST_SUBNORMAL, +DBL-MAX]
@@ -163,7 +151,6 @@
       - [min_subnormal, max]
       type: [expstep, expstep]
       steps: [100, 100]
-      variants : [sd ,vrda]
 
     - id: fmin_005
       description: 'Subnormal values range tests: x, y in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -172,7 +159,6 @@
       - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
       type: [linearstep, linearstep]
       steps: [100, 100]
-      variants : [sd ,vrda]
 
     - id: fmin_006
       description: Test around 0, x is negativ, y is negative
@@ -181,7 +167,6 @@
       - [-0.0, 0x8000000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd ,vrda]
 
     - id: fmin_007
       description: Test around 0, x is positive, y is negative
@@ -190,7 +175,6 @@
       - [-0.0, 0x8000000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd ,vrda]
 
     - id: fmin_008
       description: Test around 0, x is negativ, y is positive
@@ -199,7 +183,6 @@
       - [0.0, 0x0000000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd ,vrda]
 
     - id: fmin_009
       description: Test around 0, x is positive, y is positive
@@ -208,7 +191,6 @@
       - [0.0, 0x0000000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd ,vrda]
 
     - id: fmin_010
       description: Test around +/- LARGEST_SUBNORMAL
@@ -217,7 +199,6 @@
       - [0x800FFFFFFFFFF000, 0x8010000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd ,vrda]
 
     - id: fmin_011
       description: Test around +/- LARGEST_SUBNORMAL
@@ -226,7 +207,6 @@
       - [0x800FFFFFFFFFF000, 0x8010000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd ,vrda]
 
     - id: fmin_012
       description: Test around +/- LARGEST_SUBNORMAL
@@ -235,7 +215,6 @@
       - [0x000FFFFFFFFFF000, 0x0010000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd ,vrda]
 
     - id: fmin_013
       description: Test around +/- LARGEST_SUBNORMAL
@@ -244,6 +223,4 @@
       - [0x000FFFFFFFFFF000, 0x0010000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd ,vrda]
-
 

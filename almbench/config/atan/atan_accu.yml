@@ -4,25 +4,23 @@
   test_sets:
   - id: range-tests_01
     description: 'Complete value range test'
+    type: [expstep]
+    steps: [10000]
+    variants: [ss,  vrs4, vrs8, vrs16, vrsa]
     tests:
     - id: atan_001
       description: '[-FLT_MAX, -SMALLEST_SUBNORMAL]'
       input:
       - [0xFF7FFFFF, -min_subnormal]
-      type: [expstep]
-      steps: [10000]
-      variants : [ss,  vrs4, vrs8, vrs16, vrsa]
 
     - id: atan_002
       description: '[+SMALLEST_SUBNORMAL, FLT_MAX]'
       input:
       - [min_subnormal, max]
-      type: [expstep]
-      steps: [10000]
-      variants : [ss,  vrs4, vrs8, vrs16, vrsa]
 
   - id: subnormal-range
     description: 'Subnormal values range tests'
+    variants: [ss,  vrs4, vrs8, vrs16, vrsa]
     tests:
     - id: atan_003
       description: '[-LARGEST_SUBNORMAL, +LARGEST_SUBNORMAL] linearstep'
@@ -30,7 +28,6 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep]
       steps: [2000]
-      variants : [ss,  vrs4, vrs8, vrs16, vrsa]
 
     - id: atan_004
       description: Test around 0, negative values
@@ -38,7 +35,6 @@
       - [0x80000000, 0x800000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss,  vrs4, vrs8, vrs16, vrsa]
 
     - id: atan_005
       description: Test around 0, positive values
@@ -46,7 +42,6 @@
       - [0.0, 0x000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss,  vrs4, vrs8, vrs16, vrsa]
 
     - id: atan_006
       description: Test around -LARGEST_SUBNORMAL
@@ -54,7 +49,6 @@
       - [0x807fff00, 0x808000FF]
       type: [bitstep]
       steps: [1]
-      variants : [ss,  vrs4, vrs8, vrs16, vrsa]
 
     - id: atan_007
       description: Test around +LARGEST_SUBNORMAL
@@ -62,30 +56,27 @@
       - [0x007fff00, 0x008000ff]
       type: [bitstep]
       steps: [1]
-      variants : [ss,  vrs4, vrs8, vrs16, vrsa]
 
  #Double precision
   - id: range-tests_01
     description: 'Full value distribution range tests'
+    type: [expstep]
+    steps: [10000]
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
     - id: atan_001
       description: '[-DBL-MAX, -SMALLEST_SUBNORMAL] expstep'
       input:
       - [0xFFeFFFFFFFFFFFFF, -min_subnormal]
-      type: [expstep]
-      steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: atan_002
       description: '[+SMALLEST_SUBNORMAL, DBL-MAX] expstep'
       input:
       - [min_subnormal, max]
-      type: [expstep]
-      steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
   - id: subnormal-range
     description: 'Subnormal values range tests'
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
     - id: atan_003
       description: '[-LARGEST_SUBNORMAL, +LARGEST_SUBNORMAL] linearstep'
@@ -93,7 +84,6 @@
       - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
       type: [linearstep]
       steps: [500]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: atan_004
       description: 'Test around 0, negative values'
@@ -101,7 +91,6 @@
       - [-0.0, 0x80000000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: atan_005
       description: 'Test around 0, positive values'
@@ -109,7 +98,6 @@
       - [0.0, 0x00000000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: atan_006
       description: 'Test around -LARGEST_SUBNORMAL'
@@ -117,7 +105,6 @@
       - [0x800FFFFFFFFFFF00, 0x80100000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: atan_007
       description: 'Test around +LARGEST_SUBNORMAL'
@@ -125,7 +112,6 @@
       - [0x000FFFFFFFFFFF00, 0x00100000000000FF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: atan_008
       description: 'Test around -1'
@@ -133,7 +119,6 @@
       - [0xBFEFFFFFFFFFF000, 0xBFF0000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: atan_009
       description: 'Test around +1'
@@ -141,6 +126,4 @@
       - [0x3FEFFFFFFFFFF000, 0x3FF0000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
-
 

@@ -38,6 +38,96 @@
 static std::string g_api_filter;
 static std::string g_type_filter; // "UT", "VT", "PERF" or empty
 
+/*
+ * Keys that inherit Common → File → test_set → Test.
+ * Test-level values replace whole keys (no list merge).
+ * perf_mode is a CLI flag, not a YAML field.
+ * uth is positional with variants: a test that sets variants and omits
+ * uth drops an inherited uth and uses per-variant defaults.
+ */
+static const char *const kInheritableKeys[] = {
+    "type", "steps", "steps_mr", "variants", "uth",
+    "warmup", "batch_size", "derived"
+};
+
+static YAML::Node common_map_from(const YAML::Node &n)
+{
+    if (!n || !n.IsMap())
+        return YAML::Node();
+    if (n["common"] && n["common"].IsMap())
+        return n["common"];
+    if (n["defaults"] && n["defaults"].IsMap())
+        return n["defaults"];
+    return YAML::Node();
+}
+
+static bool map_has_key(const YAML::Node &n, const char *key)
+{
+    if (!n || !n.IsMap())
+        return false;
+    for (auto it = n.begin(); it != n.end(); ++it) {
+        if (it->first.IsScalar() && it->first.as<std::string>() == key)
+            return true;
+    }
+    return false;
+}
+
+static void overlay_inheritable(YAML::Node &dst, const YAML::Node &src)
+{
+    if (!src || !src.IsMap())
+        return;
+    for (const char *key : kInheritableKeys) {
+        if (map_has_key(src, key))
+            dst[key] = YAML::Clone(src[key]);
+    }
+}
+
+/*
+ * Build the effective test node. Most specific wins:
+ * suite common, file common/defaults, file keys, test_set common/defaults,
+ * test_set keys, then the test.
+ */
+static YAML::Node apply_hierarchy(const YAML::Node &test,
+                                  const YAML::Node &test_set,
+                                  const YAML::Node &file,
+                                  const YAML::Node &file_common,
+                                  const YAML::Node &suite_common)
+{
+    YAML::Node effective;
+    overlay_inheritable(effective, suite_common);
+    overlay_inheritable(effective, file_common);
+    overlay_inheritable(effective, file);
+    overlay_inheritable(effective, common_map_from(test_set));
+    overlay_inheritable(effective, test_set);
+    if (test && test.IsMap()) {
+        /*
+         * yaml-cpp matches Node keys by identity, so subscripting with the
+         * iterator key appends a duplicate and the later string lookup still
+         * sees the inherited value. Key by the scalar so the test value replaces.
+         */
+        for (auto it = test.begin(); it != test.end(); ++it) {
+            if (!it->first.IsScalar())
+                continue;
+            effective[it->first.as<std::string>()] = YAML::Clone(it->second);
+        }
+        if (map_has_key(test, "variants") && !map_has_key(test, "uth"))
+            effective.remove(std::string("uth"));
+    }
+
+    /*
+     * File-level type/steps/derived must not land on multi_range tests.
+     * read_test rejects those keys next to multi_range, even if inherited.
+     */
+    if (map_has_key(test, "multi_range")) {
+        static const char *const skip[] = {"type", "steps", "derived", "input"};
+        for (const char *key : skip) {
+            if (!map_has_key(test, key))
+                effective.remove(std::string(key));
+        }
+    }
+    return effective;
+}
+
 // Setters used by main.cc
 void set_api_filter(const std::string& api)
 {
@@ -64,14 +154,33 @@ static bool firstSegmentEquals(const std::string& rel, const std::string& api) {
 }
 
 /*
+ * Cloned hierarchy nodes lose their source location. Prefer the original
+ * test node, and the original child when that key was written on the test.
+ */
+static YAML::Mark source_mark(const YAML::Node &origin, const YAML::Node &parsed,
+                              const char *key)
+{
+    if (origin && origin.IsMap()) {
+        if (key != nullptr && map_has_key(origin, key))
+            return origin[key].Mark();
+        return origin.Mark();
+    }
+    if (key != nullptr && parsed && parsed.IsMap() && map_has_key(parsed, key))
+        return parsed[key].Mark();
+    return parsed.Mark();
+}
+
+/*
  * read_test:
  * Parse a single test case from a YAML node and populate the YamlInputs struct.
  * Handles both single-value inputs and input ranges. The `id_registry` is
  * per-test_set state used for `multi_range:` ref resolution (last-wins for
  * normal test ids within the same test_set).
+ * `origin` is the test map as written in the file, used for error locations.
  */
 static int read_test(const YAML::Node &test, struct YamlInputs &param,
-                     std::unordered_map<std::string, std::vector<InputRange>> &id_registry)
+                     std::unordered_map<std::string, std::vector<InputRange>> &id_registry,
+                     const YAML::Node &origin)
 {
     std::string test_id = test["id"].as<std::string>();
     const YAML::Node multi_range_node = test["multi_range"];
@@ -103,14 +212,14 @@ static int read_test(const YAML::Node &test, struct YamlInputs &param,
      */
     if (multi_range_node) {
         if (input || type || derived_node || steps) {
-            throw YAML::Exception(test.Mark(),
+            throw YAML::Exception(source_mark(origin, test, nullptr),
                 "test '" + test_id +
                 "': multi_range cannot coexist with input/type/derived/steps; "
                  "use steps_mr for multi_range tests");
         }
         const YAML::Node refs_node = multi_range_node["refs"];
         if (!refs_node || !refs_node.IsSequence() || refs_node.size() < 1) {
-            throw YAML::Exception(multi_range_node.Mark(),
+            throw YAML::Exception(source_mark(origin, test, "multi_range"),
                 "test '" + test_id +
                 "': multi_range.refs must be a non-empty sequence");
         }
@@ -121,19 +230,19 @@ static int read_test(const YAML::Node &test, struct YamlInputs &param,
             std::string ref_id = refs_node[i].as<std::string>();
             auto it = id_registry.find(ref_id);
             if (it == id_registry.end()) {
-                throw YAML::Exception(multi_range_node.Mark(),
+                throw YAML::Exception(source_mark(origin, test, "multi_range"),
                     "test '" + test_id + "': ref '" + ref_id +
                     "' not found earlier in this test_set");
             }
             if (it->second.empty()) {
-                throw YAML::Exception(multi_range_node.Mark(),
+                throw YAML::Exception(source_mark(origin, test, "multi_range"),
                     "test '" + test_id + "': ref '" + ref_id +
                     "' has no range[] (unit test refs not supported)");
             }
             if (i == 0) {
                 expected_arity = it->second.size();
             } else if (it->second.size() != expected_arity) {
-                throw YAML::Exception(multi_range_node.Mark(),
+                throw YAML::Exception(source_mark(origin, test, "multi_range"),
                     "test '" + test_id + "': ref '" + ref_id +
                     "' arity mismatch (expected " +
                     std::to_string(expected_arity) + ", got " +
@@ -180,10 +289,10 @@ static int read_test(const YAML::Node &test, struct YamlInputs &param,
                 if (range.type == "derived" && derived_node) {
                     const YAML::Node d_range = derived_node["range"];
                     if (!d_range || !d_range.IsSequence() || d_range.size() < 2)
-                        throw YAML::Exception(derived_node.Mark(),
+                        throw YAML::Exception(source_mark(origin, test, "derived"),
                             "derived: 'range' must be a sequence of [start, stop]");
                     if (!derived_node["func"])
-                        throw YAML::Exception(derived_node.Mark(),
+                        throw YAML::Exception(source_mark(origin, test, "derived"),
                             "derived: 'func' is required");
 
                     range.derived.emplace();
@@ -195,7 +304,7 @@ static int read_test(const YAML::Node &test, struct YamlInputs &param,
                         ? derived_node["steps"].as<std::string>() : "1000";
                     range.derived->func    = derived_node["func"].as<std::string>();
                 } else if (range.type == "derived") {
-                    throw YAML::Exception(test.Mark(),
+                    throw YAML::Exception(source_mark(origin, test, nullptr),
                         "test '" + test_id + "': input[" + std::to_string(n) +
                         "] has type 'derived' but no 'derived:' block found");
                 }
@@ -214,7 +323,7 @@ static int read_test(const YAML::Node &test, struct YamlInputs &param,
         for (const auto& r : param.range)
             if (r.type == "derived") derived_count++;
         if (derived_count > 1)
-            throw YAML::Exception(test.Mark(),
+            throw YAML::Exception(source_mark(origin, test, nullptr),
                 "test '" + test_id + "': at most one input may have type 'derived', " +
                 std::to_string(derived_count) + " found");
     }
@@ -282,13 +391,24 @@ static int read_test(const YAML::Node &test, struct YamlInputs &param,
         param.xxv = str;
     }
 
+    /* uth[i] pairs with variants[i]. A longer uth used to be a hard error. */
+    if (uth && uth.IsSequence()) {
+        const std::size_t nvar = (variants && variants.IsSequence()) ? variants.size() : 0;
+        if (uth.size() > nvar) {
+            throw YAML::Exception(source_mark(origin, test, "uth"),
+                "test '" + test_id + "': uth has more entries (" +
+                std::to_string(uth.size()) + ") than variants (" +
+                std::to_string(nvar) + ")");
+        }
+    }
+
     /* Read ULP threshold if present */
     if (uth) {
         std::string thold, ut, vr;
 
         for (std::size_t i = 0; i < uth.size(); i++) {
             ut = uth[i].as<std::string>() ;
-            vr = variants[i].as<std::string>() ;
+            vr = (variants && variants[i]) ? variants[i].as<std::string>() : "";
             if(vr == "ss" || vr == "sd") {
                 if(ut.empty()) {
                     ut = "0.5";
@@ -307,7 +427,7 @@ static int read_test(const YAML::Node &test, struct YamlInputs &param,
 
         param.ulp_threshold = thold;
     }
-    else {
+    else if (variants) {
         std::string thold, ut, vr;
 
         for (std::size_t i = 0; i < variants.size(); i++) {
@@ -338,7 +458,7 @@ static int read_test(const YAML::Node &test, struct YamlInputs &param,
      */
     if (multi_range_node) {
         if (!steps_mr || !steps_mr.IsScalar()) {
-            throw YAML::Exception(test.Mark(),
+            throw YAML::Exception(source_mark(origin, test, nullptr),
                 "test '" + test_id +
                 "': multi_range tests require a top-level scalar 'steps_mr:'");
         }
@@ -395,8 +515,11 @@ std::string extractApiName(const std::string& id) {
  * Process the actual test content from a YAML node.
  */
 static int parse_yaml_content(const YAML::Node &config,
-                              std::vector<struct YamlInputs> &params)
+                              std::vector<struct YamlInputs> &params,
+                              const YAML::Node &suite_common_in)
 {
+    YAML::Node suite_common;
+    overlay_inheritable(suite_common, suite_common_in);
     // Helper to process a single test_sequence-like map block
     auto process_block = [&](const YAML::Node& seq) -> int {
         if (!seq || !seq.IsMap()) return 0;
@@ -409,6 +532,8 @@ static int parse_yaml_content(const YAML::Node &config,
             ? seq["test_sequence"].as<std::string>() : "";
         std::string function = seq["function"]
             ? seq["function"].as<std::string>() : "";
+
+        const YAML::Node file_common = common_map_from(seq);
 
         // Support generic.yml using “function: allApis” by inferring from each test’s id
         const bool inferApiFromId = (function == "allApis");
@@ -451,7 +576,9 @@ static int parse_yaml_content(const YAML::Node &config,
                 param.api_name  = apiName;
                 param.test_type = test_type;
 
-                read_test(test, param, id_registry);
+                YAML::Node effective = apply_hierarchy(
+                    test, test_set, seq, file_common, suite_common);
+                read_test(effective, param, id_registry, test);
                 params.push_back(param);
             }
         }
@@ -462,17 +589,45 @@ static int parse_yaml_content(const YAML::Node &config,
     std::function<int(const YAML::Node&)> walk = [&](const YAML::Node& node) -> int {
         if (!node) return 0;
         if (node.IsMap()) {
-            if (node["test_sets"]) {
+            /*
+             * Common-only map in this file (no test_sets): record it for
+             * blocks in this file. Do not write process-global state.
+             * List-item common is applied to the whole list before this walk.
+             */
+            if (!map_has_key(node, "test_sets")) {
+                YAML::Node cm = common_map_from(node);
+                if (cm && cm.IsMap())
+                    overlay_inheritable(suite_common, cm);
+            }
+            if (map_has_key(node, "test_sets")) {
                 int rc = process_block(node);
                 if (rc != 0) return rc;
             }
             for (auto it = node.begin(); it != node.end(); ++it) {
+                /*
+                 * test_set maps are handled in process_block. Walking them
+                 * would publish a test_set `common:` onto later blocks.
+                 */
+                if (it->first.IsScalar() && it->first.as<std::string>() == "test_sets")
+                    continue;
                 int rc = walk(it->second);
                 if (rc != 0) return rc;
             }
             return 0;
         }
         if (node.IsSequence()) {
+            /*
+             * A list-item `common:`/`defaults:` applies to every block in
+             * this list, including blocks that appear before it.
+             */
+            for (std::size_t i = 0; i < node.size(); ++i) {
+                const YAML::Node item = node[i];
+                if (!item || !item.IsMap() || map_has_key(item, "test_sets"))
+                    continue;
+                YAML::Node cm = common_map_from(item);
+                if (cm && cm.IsMap())
+                    overlay_inheritable(suite_common, cm);
+            }
             for (std::size_t i = 0; i < node.size(); ++i) {
                 int rc = walk(node[i]);
                 if (rc != 0) return rc;
@@ -487,11 +642,20 @@ static int parse_yaml_content(const YAML::Node &config,
 
 
 // Detect master API map: keys are API names; values are null or sequence of file strings
+static bool is_master_meta_key(const std::string &k)
+{
+    return k == "common" || k == "defaults" || k == "include";
+}
+
 static bool is_api_map(const YAML::Node& n) {
     if (!n || !n.IsMap()) return false;
     if (n["test_sequence"] && n["function"] && n["test_sets"]) return false;
+    bool saw_api = false;
     for (auto it = n.begin(); it != n.end(); ++it) {
         if (!it->first.IsScalar()) return false;
+        const std::string key = it->first.as<std::string>();
+        if (is_master_meta_key(key))
+            continue;
         const YAML::Node v = it->second;
         if (v && !v.IsSequence() && !v.IsNull()) return false;
         if (v && v.IsSequence()) {
@@ -499,8 +663,9 @@ static bool is_api_map(const YAML::Node& n) {
                 if (!e.IsScalar()) return false;
             }
         }
+        saw_api = true;
     }
-    return true;
+    return saw_api;
 }
 
 // Classify test file by name for debug prints (correct suffix lengths)
@@ -518,7 +683,8 @@ static bool typeMatches(const std::string& path) {
     return g_type_filter == kind;
 }
 
-static int handle_includes(const std::string &filename, std::vector<struct YamlInputs> &params)
+static int handle_includes(const std::string &filename, std::vector<struct YamlInputs> &params,
+                           const YAML::Node &suite_common_in)
 {
     try {
         std::fprintf(stderr, "[yaml_read] open: %s\n", filename.c_str());
@@ -528,8 +694,17 @@ static int handle_includes(const std::string &filename, std::vector<struct YamlI
         std::filesystem::path current_file(filename);
         std::string base_dir = current_file.parent_path().string();
 
-        // Case 1: legacy include list
-        if (config["include"]) {
+        YAML::Node suite_common;
+        overlay_inheritable(suite_common, suite_common_in);
+        YAML::Node file_common = common_map_from(config);
+        if (file_common && file_common.IsMap())
+            overlay_inheritable(suite_common, file_common);
+
+        /*
+         * Non-const operator[] turns a sequence into a map. Test files are
+         * sequences, so look the key up without inserting.
+         */
+        if (map_has_key(config, "include") && config["include"]) {
             std::fprintf(stderr, "[yaml_read] include-list master: %s\n", filename.c_str());
             for (const auto& include_entry : config["include"]) {
                 const std::string include_file = include_entry.as<std::string>();
@@ -562,7 +737,7 @@ static int handle_includes(const std::string &filename, std::vector<struct YamlI
                     std::fprintf(stderr, "  [yaml_read] Missing: %s\n", full.c_str());
                     return -1;
                 }
-                int result = handle_includes(full, params);
+                int result = handle_includes(full, params, suite_common);
                 if (result != 0) {
                     std::fprintf(stderr, "  [yaml_read] Error processing included file: %s\n", full.c_str());
                     return result;
@@ -576,6 +751,8 @@ static int handle_includes(const std::string &filename, std::vector<struct YamlI
             std::fprintf(stderr, "[yaml_read] api-map master: %s\n", filename.c_str());
             for (auto it = config.begin(); it != config.end(); ++it) {
                 const std::string api = it->first.as<std::string>();
+                if (is_master_meta_key(api))
+                    continue;
                 const YAML::Node node = it->second;
 
                 // Apply API filter
@@ -623,7 +800,7 @@ static int handle_includes(const std::string &filename, std::vector<struct YamlI
                         std::fprintf(stderr, "  [yaml_read] Missing: %s\n", full.c_str());
                         continue;
                     }
-                    int result = handle_includes(full, params);
+                    int result = handle_includes(full, params, suite_common);
                     if (result != 0) {
                         std::fprintf(stderr, "  [yaml_read] Error processing included file: %s\n", full.c_str());
                         return result;
@@ -642,7 +819,7 @@ static int handle_includes(const std::string &filename, std::vector<struct YamlI
         // Case 3: test file
         const char* kind = classify_test_file(filename);
         std::fprintf(stderr, "[yaml_read] Processing test file (%s): %s\n", kind, filename.c_str());
-        int rc = parse_yaml_content(config, params);
+        int rc = parse_yaml_content(config, params, suite_common);
         std::fprintf(stderr, "[yaml_read] Done test file (%s): %s rc=%d\n", kind, filename.c_str(), rc);
         return rc;
 
@@ -660,5 +837,5 @@ static int handle_includes(const std::string &filename, std::vector<struct YamlI
  */
 int read_yaml_file(const std::string &filename, std::vector<struct YamlInputs> &params)
 {
-    return handle_includes(filename, params);
+    return handle_includes(filename, params, YAML::Node());
 }

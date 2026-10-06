@@ -4,6 +4,9 @@
   test_sets:
   - id: range-tests_01
     description: 'Full value distribution range tests'
+    type: [expstep, expstep]
+    steps: [500, 500]
+    variants: [ss]
     tests:
     - id: atan2_001
       description: 'y in [-FLT_MAX, -SMALLEST_SUBNORMAL], x in [-FLT_MAX, -SMALLEST_SUBNORMAL]
@@ -11,9 +14,6 @@
       input:
       - [0xFF7FFFFF, -min_subnormal]
       - [0xFF7FFFFF, -min_subnormal]
-      type: [expstep, expstep]
-      steps: [500, 500]
-      variants : [ss]
 
     - id: atan2_002
       description: 'y in [SMALLEST_SUBNORMAL, +FLT_MAX], x in [-FLT_MAX, -SMALLEST_SUBNORMAL]
@@ -21,9 +21,6 @@
       input:
       - [min_subnormal, max]
       - [0xFF7FFFFF, -min_subnormal]
-      type: [expstep, expstep]
-      steps: [500, 500]
-      variants : [ss]
 
     - id: atan2_003
       description: 'y in [-FLT_MAX, -SMALLEST_SUBNORMAL], x in [SMALLEST_SUBNORMAL, +FLT_MAX]
@@ -31,9 +28,6 @@
       input:
       - [0xFF7FFFFF, -min_subnormal]
       - [min_subnormal, max]
-      type: [expstep, expstep]
-      steps: [500, 500]
-      variants : [ss]
 
     - id: atan2_004
       description: 'y in [SMALLEST_SUBNORMAL, +FLT_MAX], x in [SMALLEST_SUBNORMAL, +FLT_MAX]
@@ -41,51 +35,40 @@
       input:
       - [min_subnormal, max]
       - [min_subnormal, max]
-      type: [expstep, expstep]
-      steps: [500, 500]
-      variants : [ss]
 
   - id: normal-range
     description: 'Common value usage range tests'
+    type: [linearstep, linearstep]
+    steps: [1000, 1000]
+    variants: [ss]
     tests:
     - id: atan2_005
       description: 'y, x in [-1, 0] linearstep'
       input:
       - [-1.0, 0.0]
       - [-1.0, 0.0]
-      type: [linearstep, linearstep]
-      steps: [1000, 1000]
-      variants : [ss]
 
     - id: atan2_006
       description: 'y in [-1, 0], x in [0, +1] linearstep'
       input:
       - [-1.0, 0.0]
       - [0.0, 1.0]
-      type: [linearstep, linearstep]
-      steps: [1000, 1000]
-      variants : [ss]
 
     - id: atan2_007
       description: 'y in [0, +1], x in [-1, 0] linearstep'
       input:
       - [0.0, 1.0]
       - [-1.0, 0.0]
-      type: [linearstep, linearstep]
-      steps: [1000, 1000]
-      variants : [ss]
 
     - id: atan2_008
       description: 'y, x in [0, +1] linearstep'
       input:
       - [0.0, 1.0]
       - [0.0, 1.0]
-      type: [linearstep, linearstep]
-      steps: [1000, 1000]
-      variants : [ss]
 
   - id: subnormal-range
     description: 'Subnormal values range test'
+    variants: [ss]
     tests:
     - id: atan2_009
       description: 'y, x in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -94,7 +77,6 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [ss]
 
     - id: atan2_010
       description: 'x in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL], y in [1, 100] linearstep'
@@ -103,7 +85,6 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [ss]
 
     - id: atan2_011
       description: 'x in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL], y in [-100, -1] linearstep'
@@ -112,7 +93,6 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [ss]
 
     - id: atan2_012
       description: 'x in [1, 100], y in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -121,7 +101,6 @@
       - [1.0, 100.0]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [ss]
 
     - id: atan2_013
       description: 'x in [-100, -1], y in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -130,7 +109,6 @@
       - [-100.0, 1.0]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [ss]
 
     - id: atan2_014
       description: Test around 0, x is negativ, y is negative
@@ -139,7 +117,6 @@
       - [0x80000000, 0x80000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss]
 
     - id: atan2_015
       description: Test around 0, x is positive, y is negative
@@ -148,7 +125,6 @@
       - [0.0, 0x00000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss]
 
     - id: atan2_016
       description: Test around 0, x is negativ, y is positive
@@ -157,7 +133,6 @@
       - [0x80000000, 0x80000FFF]
       type: [bitstep, bitstep]
       steps: [32, 32]
-      variants : [ss]
 
     - id: atan2_017
       description: Test around 0, x is positive, y is positive
@@ -166,7 +141,6 @@
       - [0.0, 0x00000FFF]
       type: [bitstep, bitstep]
       steps: [32, 32]
-      variants : [ss]
 
     - id: atan2_018
       description: Test around -/- LARGEST_SUBNORMAL
@@ -175,7 +149,6 @@
       - [0x807ff000, 0x80800FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss]
 
     - id: atan2_019
       description: Test around -/+ LARGEST_SUBNORMAL
@@ -184,7 +157,6 @@
       - [0x007ff000, 0x00800fff]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [ss]
 
     - id: atan2_020
       description: Test around +/- LARGEST_SUBNORMAL
@@ -193,7 +165,6 @@
       - [0x807ff000, 0x80800FFF]
       type: [bitstep, bitstep]
       steps: [64, 64]
-      variants : [ss]
 
     - id: atan2_021
       description: Test around +/+ LARGEST_SUBNORMAL
@@ -202,11 +173,11 @@
       - [0x007ff000, 0x00800fff]
       type: [bitstep, bitstep]
       steps: [64, 64]
-      variants : [ss]
 
 #Double precision
   - id: range-tests_01
     description: 'Full value distribution range tests'
+    variants: [sd, vrd2, vrd4, vrd8]
     tests:
     - id: atan2_001
       description: 'y in [-DBL_MAX , -SMALLEST_SUBNORMAL], x in [-DBL_MAX , -SMALLEST_SUBNORMAL]'
@@ -215,7 +186,6 @@
       - [0xFFeFFFFFFFFFFFFF, -min_subnormal]
       type: [expstep, expstep]
       steps: [400, 400]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_002
       description: 'y in [SMALLEST_SUBNORMAL, +DBL_MAX ], x in [-DBL_MAX , -SMALLEST_SUBNORMAL]'
@@ -224,7 +194,6 @@
       - [0xFFeFFFFFFFFFFFFF, -min_subnormal]
       type: [expstep, expstep]
       steps: [400, 400]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_003
       description: 'y in [-DBL_MAX , -SMALLEST_SUBNORMAL], x in [SMALLEST_SUBNORMAL, +DBL_MAX ]'
@@ -233,7 +202,6 @@
       - [min_subnormal, max]
       type: [expstep, expstep]
       steps: [400, 400]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_004
       description: 'Full value distribution range tests: y in [SMALLEST_SUBNORMAL, +DBL_MAX ], x in [SMALLEST_SUBNORMAL, +DBL_MAX ]'
@@ -242,7 +210,6 @@
       - [min_subnormal, max]
       type: [expstep, expstep]
       steps: [400, 400]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_005
       description: 'Common value usage range tests: y, x in [-1, 0] linearstep'
@@ -251,40 +218,34 @@
       - [-1.0, 0.0]
       type: [linearstep, linearstep]
       steps: [1000, 1000]
-      variants : [sd, vrd2, vrd4, vrd8]
 
   - id: normal-range
     description: 'Common value usage range tests'
+    type: [linearstep, linearstep]
+    steps: [1000, 1000]
+    variants: [sd, vrd2, vrd4, vrd8]
     tests:
     - id: atan2_006
       description: 'y in [-1, 0], x in [0, +1] linearstep'
       input:
       - [-1.0, -0.0]
       - [-0.0, 1.0]
-      type: [linearstep, linearstep]
-      steps: [1000, 1000]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_007
       description: 'y in [0, +1], x in [-1, 0] linearstep'
       input:
       - [-0.0, 1.0]
       - [-1.0, 0.0]
-      type: [linearstep, linearstep]
-      steps: [1000, 1000]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_008
       description: 'y, x in [0, +1] linearstep'
       input:
       - [-0.0, 1.0]
       - [-0.0, 1.0]
-      type: [linearstep, linearstep]
-      steps: [1000, 1000]
-      variants : [sd, vrd2, vrd4, vrd8]
 
   - id: subnormal-range
     description: 'Subnormal values range test'
+    variants: [sd, vrd2, vrd4, vrd8]
     tests:
     - id: atan2_009
       description: 'y, x in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -293,7 +254,6 @@
       - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_010
       description: 'x in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL], y in [1, 100] linearstep'
@@ -302,7 +262,6 @@
       - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_011
       description: 'x in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL], y in [-100, -1] linearstep'
@@ -311,7 +270,6 @@
       - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_012
       description: 'x in [1, 100], y in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -320,7 +278,6 @@
       - [1.0, 100.0]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_013
       description: 'x in [-100, -1], y in [-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL] linearstep'
@@ -329,7 +286,6 @@
       - [-100.0, 1.0]
       type: [linearstep, linearstep]
       steps: [10, 10]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_014
       description: Test around 0, x is negativ, y is negative
@@ -338,7 +294,6 @@
       - [-0.0, 0x8000000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_015
       description: Test around 0, x is positive, y is negative
@@ -347,7 +302,6 @@
       - [0.0, 0x0000000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_016
       description: Test around 0, x is negativ, y is positive
@@ -356,7 +310,6 @@
       - [-0.0, 0x8000000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_017
       description: Test around 0, x is positive, y is positive
@@ -365,7 +318,6 @@
       - [0.0, 0x0000000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_018
       description: Test around (-LARGEST_SUBNORMAL, -LARGEST_SUBNORMAL)
@@ -374,7 +326,6 @@
       - [0x800FFFFFFFFFF000, 0x8010000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_019
       description: Test around (-LARGEST_SUBNORMAL, LARGEST_SUBNORMAL)
@@ -383,7 +334,6 @@
       - [0x000FFFFFFFFFF000, 0x0010000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_020
       description: Test around (LARGEST_SUBNORMAL, -LARGEST_SUBNORMAL)
@@ -392,7 +342,6 @@
       - [0x800FFFFFFFFFF000, 0x8010000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd, vrd2, vrd4, vrd8]
 
     - id: atan2_021
       description: Test around (LARGEST_SUBNORMAL, LARGEST_SUBNORMAL)
@@ -401,10 +350,13 @@
       - [0x000FFFFFFFFFF000, 0x0010000000000FFF]
       type: [bitstep, bitstep]
       steps: [256, 256]
-      variants : [sd, vrd2, vrd4, vrd8]
 
   - id: binade-zone-tests
     description: 'Binade zone accuracy tests (double precision, Q1: +y, +x)'
+    type: [derived, expstep]
+    steps: [500, 500]
+    variants: [sd, vrd2, vrd4, vrd8]
+    uth: ["2.5"]
     tests:
     # Z0: subnormal ratio (0, 2^-1022)  subnormal scaling + linear path
     - id: atan2_z00
@@ -412,10 +364,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x0000000000000001, 0x000FFFFFFFFFFFFF]
         type: linearstep
@@ -428,10 +376,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x0010000000000000, 0x0FF0000000000000]
         type: expstep
@@ -444,10 +388,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x0FF0000000000000, 0x1FF0000000000000]
         type: expstep
@@ -460,10 +400,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x1FF0000000000000, 0x2FF0000000000000]
         type: expstep
@@ -476,10 +412,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x2FF0000000000000, 0x37F0000000000000]
         type: expstep
@@ -492,10 +424,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x37F0000000000000, 0x3BF0000000000000]
         type: expstep
@@ -508,10 +436,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x3BF0000000000000, 0x3DF0000000000000]
         type: expstep
@@ -524,10 +448,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x3DF0000000000000, 0x3EF0000000000000]
         type: expstep
@@ -540,10 +460,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x3EF0000000000000, 0x3F70000000000000]
         type: expstep
@@ -556,10 +472,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x3F70000000000000, 0x3FB0000000000000]
         type: expstep
@@ -572,10 +484,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x3FB0000000000000, 0x3FF0000000000000]
         type: expstep
@@ -588,10 +496,6 @@
       input:
       - [derived, derived]
       - [1.0, 5000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [1.0, 2.0]
         type: expstep
@@ -604,10 +508,6 @@
       input:
       - [derived, derived]
       - [1.0, 1250.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [2.0, 8.0]
         type: expstep
@@ -620,6 +520,10 @@
   # ====================================================================
   - id: quadrant-tests
     description: 'Quadrant coverage accuracy tests (double precision)'
+    type: [derived, random]
+    steps: [500, 500]
+    variants: [sd, vrd2, vrd4, vrd8]
+    uth: ["2.5"]
     tests:
     # Q4: atan2(-y, +x)  — +x, neg_mul gives -y
     - id: atan2_q4
@@ -627,10 +531,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, random]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x0000000000000001, 2.0]
         type: expstep
@@ -643,10 +543,6 @@
       input:
       - [derived, derived]
       - [-10000.0, -1.0]
-      type: [derived, random]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x0000000000000001, 2.0]
         type: expstep
@@ -659,10 +555,6 @@
       input:
       - [derived, derived]
       - [-10000.0, -1.0]
-      type: [derived, random]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x0000000000000001, 2.0]
         type: expstep
@@ -674,6 +566,10 @@
   # ====================================================================
   - id: sensitive-zone-tests
     description: 'Overflow and small-limit accuracy tests (double precision)'
+    type: [derived, expstep]
+    steps: [500, 500]
+    variants: [sd, vrd2, vrd4, vrd8]
+    uth: ["2.5"]
     tests:
     # Reduced region at magnitudes where den*sqrt3 + num would overflow. The
     # ratio starts below 2-sqrt3 so the branch boundary itself is crossed.
@@ -682,10 +578,6 @@
       input:
       - [derived, derived]
       - [0x7FD76CF5D0B09954, 0x7FEFFFFFFFFFFFFF]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x3FC0000000000000, 0x3FF0000000000000]
         type: expstep
@@ -699,18 +591,9 @@
       input:
       - [derived, derived]
       - [0x0000000000000001, 0x00D0000000000000]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd, vrd2, vrd4, vrd8]
-      uth: ["2.5"]
       derived:
         range: [0x3FD0000000000000, 0x3FF0000000000000]
         type: expstep
         steps: 500
         func: mul
-
-
-
-
-
 

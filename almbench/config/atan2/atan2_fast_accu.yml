@@ -1,9 +1,13 @@
 ---
 - test_sequence: validation_tests_atan2_fast
   function: atan2
+  steps: [500, 500]
+  uth: ["2.0"]
+  variants: [sd]
   test_sets:
   - id: binade-zone-tests
     description: 'Binade zone accuracy tests (double precision, Q1: +y, +x)'
+    type: [derived, expstep]
     tests:
     # Z0: subnormal ratio (0, 2^-1022)  subnormal scaling + linear path
     - id: atan2_z00
@@ -11,10 +15,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x0000000000000001, 0x000FFFFFFFFFFFFF]
         type: linearstep
@@ -27,10 +27,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x0010000000000000, 0x0FF0000000000000]
         type: expstep
@@ -43,10 +39,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x0FF0000000000000, 0x1FF0000000000000]
         type: expstep
@@ -59,10 +51,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x1FF0000000000000, 0x2FF0000000000000]
         type: expstep
@@ -75,10 +63,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x2FF0000000000000, 0x37F0000000000000]
         type: expstep
@@ -91,10 +75,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x37F0000000000000, 0x3BF0000000000000]
         type: expstep
@@ -107,10 +87,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x3BF0000000000000, 0x3DF0000000000000]
         type: expstep
@@ -123,10 +99,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x3DF0000000000000, 0x3EF0000000000000]
         type: expstep
@@ -139,10 +111,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x3EF0000000000000, 0x3F70000000000000]
         type: expstep
@@ -155,10 +123,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x3F70000000000000, 0x3FB0000000000000]
         type: expstep
@@ -171,10 +135,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x3FB0000000000000, 0x3FF0000000000000]
         type: expstep
@@ -187,10 +147,6 @@
       input:
       - [derived, derived]
       - [1.0, 5000.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [1.0, 2.0]
         type: expstep
@@ -203,10 +159,6 @@
       input:
       - [derived, derived]
       - [1.0, 1250.0]
-      type: [derived, expstep]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [2.0, 8.0]
         type: expstep
@@ -219,6 +171,7 @@
   # ====================================================================
   - id: quadrant-tests
     description: 'Quadrant coverage accuracy tests (double precision)'
+    type: [derived, random]
     tests:
     # Q4: atan2(-y, +x)  — +x, neg_mul gives -y
     - id: atan2_q4
@@ -226,10 +179,6 @@
       input:
       - [derived, derived]
       - [1.0, 10000.0]
-      type: [derived, random]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x0000000000000001, 2.0]
         type: expstep
@@ -242,10 +191,6 @@
       input:
       - [derived, derived]
       - [-10000.0, -1.0]
-      type: [derived, random]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x0000000000000001, 2.0]
         type: expstep
@@ -258,10 +203,6 @@
       input:
       - [derived, derived]
       - [-10000.0, -1.0]
-      type: [derived, random]
-      steps: [500, 500]
-      variants: [sd]
-      uth: ["2.0"]
       derived:
         range: [0x0000000000000001, 2.0]
         type: expstep

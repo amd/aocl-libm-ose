@@ -4,6 +4,7 @@
   test_sets:
 #Double precision (erfinv is double-precision only: sd, vrd2, vrd4, vrd8, vrda)
   - id: range-tests_01
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
 
 # ============================================================================
@@ -15,7 +16,6 @@
       - [-1.0, 1.0]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfinv_002
       description: 'Full valid positive domain: x in [+SMALLEST_SUBNORMAL, 1.0] expstep'
@@ -23,7 +23,6 @@
       - [min_subnormal, 1.0]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfinv_003
       description: 'Full valid negative domain: x in [-1.0, -SMALLEST_SUBNORMAL] expstep'
@@ -31,7 +30,6 @@
       - [-1.0, -min_subnormal]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Region 1:  ix <= BOUND1 (0x3fe80000)   <=>   |x| <= 0.75
@@ -45,7 +43,6 @@
       - [0.0, 0.75]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfinv_005
       description: 'Region 1, negative (odd-symmetry path): x in [-0.75, 0) linearstep'
@@ -53,7 +50,6 @@
       - [-0.75, 0.0]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfinv_006
       description: 'Region 1: dense linearstep around x = 0 (cancellation in t = x*(P/Q))'
@@ -61,7 +57,6 @@
       - [-0.1, 0.1]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Region 2:  BOUND1 < ix <= BOUND2 (0x3fee0000)   <=>   0.75 < |x| <= 0.9375
@@ -75,7 +70,6 @@
       - [0.75, 0.9375]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfinv_008
       description: 'Region 2, negative: x in [-0.9375, -0.75) linearstep'
@@ -83,7 +77,6 @@
       - [-0.9375, -0.75]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Region 3:  ix > BOUND2   <=>   0.9375 < |x| < 1
@@ -97,7 +90,6 @@
       - [0.9375, 0.99999999999999999]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfinv_010
       description: 'Region 3, negative (exercises final sign negation): x in (-1, -0.9375) linearstep'
@@ -105,7 +97,6 @@
       - [-0.99999999999999999, -0.9375]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfinv_011
       description: 'Region 3: deep near-one sweep via expstep [0.9375, 1-ulp)'
@@ -113,7 +104,6 @@
       - [0.9375, 0.9999999999999999]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfinv_012
       description: 'Region 3 deep near-minus-one: expstep (-(1-ulp), -0.9375]'
@@ -121,7 +111,6 @@
       - [-0.9999999999999999, -0.9375]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Zero path (ux == ZERO) returns x as-is
@@ -132,7 +121,6 @@
       - [0x8000000000000FFF, 0x0000000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfinv_014
       description: 'Subnormal range test: [-LARGEST_SUBNORMAL, +LARGEST_SUBNORMAL] linearstep'
@@ -140,4 +128,3 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep]
       steps: [2000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]

@@ -2,6 +2,7 @@
   function: sin
   test_sets:
   - id: accu_range-tests_01
+    variants: [ss, vrs4, vrs8, vrs16, vrsa]
     tests:
     - id: sin_001
       description: 'Full value distribution range tests: [-FLT_MAX, -SMALLEST_SUBNORMAL] expstep'
@@ -9,7 +10,6 @@
       - [0xFF7FFFFF, -min_subnormal]
       type: [expstep]
       steps: [10000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_002
       description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, FLT_MAX] expstep'
@@ -17,7 +17,6 @@
       - [min_subnormal, max]
       type: [expstep]
       steps: [10000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_003
       description: 'Common value usage range tests: [-2*pi, -SMALLEST_SUBNORMAL] expstep'
@@ -25,7 +24,6 @@
       - [0xC0C90FDB, -min_subnormal]
       type: [expstep]
       steps: [10000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_004
       description: 'Common value usage range tests: [+SMALLEST_SUBNORMAL, +2*pi] expstep'
@@ -33,7 +31,6 @@
       - [min_subnormal, 0x40C90FDB]
       type: [expstep]
       steps: [10000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_005
       description: 'Common value usage range tests: [-2*pi, +2*pi] linearstep'
@@ -41,7 +38,6 @@
       - [0xC0C90FDB, 0x40C90FDB]
       type: [linearstep]
       steps: [10000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_006
       description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, +LARGEST_SUBNORMAL] linearstep'
@@ -49,7 +45,6 @@
       - [-max_subnormal, max_subnormal]
       type: [linearstep]
       steps: [2000]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_007
       description: Test around -(pi/2)
@@ -57,7 +52,6 @@
       - [0xBFC8FFDB, 0xBFC91FDB]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_008
       description: Test around +(pi/2)
@@ -65,7 +59,6 @@
       - [0x3FC8FFDB, 0x3FC91FDB]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_009
       description: Test around -(pi/4)
@@ -73,7 +66,6 @@
       - [0xBF48FFDB, 0xBF491FDB]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_010
       description: Test around +(pi/4)
@@ -81,7 +73,6 @@
       - [0x3F48FFDB, 0x3F491FDB]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_011
       description: Test around 0, negative values
@@ -89,7 +80,6 @@
       - [0x80000000, 0x80000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_012
       description: Test around 0, positive values
@@ -97,7 +87,6 @@
       - [0.0, 0x00000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_013
       description: Test around -LARGEST_SUBNORMAL
@@ -105,7 +94,6 @@
       - [0x807ff000, 0x80800FFF]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
     - id: sin_014
       description: Test around +LARGEST_SUBNORMAL
@@ -113,16 +101,17 @@
       - [0x007ff000, 0x00800fff]
       type: [bitstep]
       steps: [1]
-      variants : [ss, vrs4, vrs8, vrs16, vrsa]
 
 #Double precision
+  - id: accu_range-tests_02
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
+    tests:
     - id: sin_001
       description: 'Full value distribution range tests: [-DBL-MAX, -SMALLEST_SUBNORMAL] expstep'
       input:
       - [0xFFeFFFFFFFFFFFFF, -min_subnormal]
       type: [expstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_002
       description: 'Full value distribution range tests: [+SMALLEST_SUBNORMAL, DBL-MAX] expstep'
@@ -130,7 +119,6 @@
       - [min_subnormal, max]
       type: [expstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_003
       description: 'Common value usage range tests: [-2*pi, -SMALLEST_SUBNORMAL] expstep'
@@ -138,7 +126,6 @@
       - [0xC01921FB54442D18, -min_subnormal]
       type: [expstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_004
       description: 'Common value usage range tests: [+SMALLEST_SUBNORMAL, +2*pi] expstep'
@@ -146,7 +133,6 @@
       - [min_subnormal, 0x401921FB54442D18]
       type: [expstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_005
       description: 'Common value usage range tests: [-2*pi, +2*pi] linearstep'
@@ -154,7 +140,6 @@
       - [0xC01921FB54442D18, 0x401921FB54442D18]
       type: [linearstep]
       steps: [10000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_006
       description: 'Subnormal values range tests: [-LARGEST_SUBNORMAL, +LARGEST_SUBNORMAL] linearstep'
@@ -162,7 +147,6 @@
       - [0x800FFFFFFFFFFFFF, 0x000FFFFFFFFFFFFF]
       type: [linearstep]
       steps: [2000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_007
       description: Test around -(pi/2)
@@ -170,7 +154,6 @@
       - [0xBFF921FB54441D18, 0xBFF921FB54443D18]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_008
       description: Test around +(pi/2)
@@ -178,14 +161,12 @@
       - [0x3FF921FB54441D18, 0x3FF921FB54443D18]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_009
       description: Test around -(pi/4)
       input:
       - [0xBFE921FB54441D18, 0xBFE921FB54443D18]
       type: [bitstep]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
       steps: [1]
     - id: sin_010
@@ -194,7 +175,6 @@
       - [0x3FE921FB54441D18, 0x3FE921FB54443D18]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_011
       description: Test around 0, negative values
@@ -202,7 +182,6 @@
       - [-0.0, 0x8000000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_012
       description: Test around 0, positive values
@@ -210,7 +189,6 @@
       - [0.0, 0x0000000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_013
       description: Test around -LARGEST_SUBNORMAL
@@ -218,7 +196,6 @@
       - [0x800FFFFFFFFFF000, 0x8010000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: sin_014
       description: Test around +LARGEST_SUBNORMAL
@@ -226,7 +203,4 @@
       - [0x000FFFFFFFFFF000, 0x0010000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
-
-
 

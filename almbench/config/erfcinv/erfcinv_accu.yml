@@ -4,6 +4,7 @@
   test_sets:
 #Double precision (erfcinv is double-precision only: sd, vrd2, vrd4, vrd8, vrda)
   - id: range-tests_01
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
 
 # ============================================================================
@@ -16,7 +17,6 @@
       - [0.0, 2.0]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfcinv_002
       description: 'Full valid domain (wide dynamic range near 0): x in [+SMALLEST_SUBNORMAL, 2.0] expstep'
@@ -24,7 +24,6 @@
       - [min_subnormal, 2.0]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Branch B1a:  ix <= BOUND1 (0.0625)  AND  ux <= B1_SUB1 (1e-100)
@@ -38,7 +37,6 @@
       - [min_subnormal, 1.0e-100]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfcinv_004
       description: 'Branch B1a: subnormal range [+SMALLEST_SUBNORMAL, +LARGEST_SUBNORMAL] linearstep'
@@ -46,7 +44,6 @@
       - [min_subnormal, max_subnormal]
       type: [linearstep]
       steps: [2000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfcinv_005
       description: 'Branch B1a: deep tail linearstep in [0, 1e-200]'
@@ -54,7 +51,6 @@
       - [0.0, 1.0e-200]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Branch B1b:  ix <= BOUND1 (0.0625)  AND  ux > B1_SUB1 (1e-100)
@@ -67,7 +63,6 @@
       - [1.0e-100, 0.0625]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfcinv_007
       description: 'Branch B1b: dense linearstep in (1e-20, 0.0625]'
@@ -75,7 +70,6 @@
       - [1.0e-20, 0.0625]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Branch B2a:  ix > BOUND1  AND  |1-x| <= 0.75  (ia <= BOUND2)
@@ -90,7 +84,6 @@
       - [0.25, 1.75]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfcinv_009
       description: 'Branch B2a: x in [0.25, 1.0] linearstep (z = 1-x positive side)'
@@ -98,7 +91,6 @@
       - [0.25, 1.0]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfcinv_010
       description: 'Branch B2a: x in [1.0, 1.75] linearstep (z = 1-x negative side)'
@@ -106,7 +98,6 @@
       - [1.0, 1.75]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfcinv_011
       description: 'Branch B2a: dense sweep around x = 1 (z -> 0; erfcinv(1) = 0)'
@@ -114,7 +105,6 @@
       - [0.9, 1.1]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Branch B2b:  ix > BOUND1  AND  0.75 < |1-x| <= 0.9375  (ia in (BOUND2, BOUND3])
@@ -129,7 +119,6 @@
       - [0.0625, 0.25]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfcinv_013
       description: 'Branch B2b upper piece: x in (1.75, 1.9375] linearstep'
@@ -137,7 +126,6 @@
       - [1.75, 1.9375]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Branch B2c:  ix > BOUND1  AND  |1-x| > 0.9375  (ia > BOUND3)
@@ -152,7 +140,6 @@
       - [1.9375, 2.0]
       type: [linearstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
     - id: erfcinv_015
       description: 'Branch B2c: deep near-two sweep (reverse expstep so step shrinks toward x = 2)'
@@ -160,7 +147,6 @@
       - [1.9375, 1.9999999999999998]
       type: [expstep]
       steps: [1000]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]
 
 # ============================================================================
 # Bit-level stress at domain endpoints
@@ -171,4 +157,3 @@
       - [0x0000000000000000, 0x0000000000000FFF]
       type: [bitstep]
       steps: [1]
-      variants : [sd, vrd2, vrd4, vrd8, vrda]

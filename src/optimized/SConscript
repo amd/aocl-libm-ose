@@ -28,13 +28,9 @@ from os.path import join as joinpath
 
 e = env.Clone()
 if e['HOST_OS'] != 'win32':
-    cflags = ['-O3', '-fPIC', '-mavx2', '-mfma', '-flax-vector-conversions']
+    e.Append(CFLAGS=['-O3', '-fPIC', '-mavx2', '-mfma', '-flax-vector-conversions'])
 else:
-    cflags=[]
-
-e.Append(
-    CFLAGS = cflags,
-)
+    e.Append(CCFLAGS=['-O3', '-mavx2', '-mfma', '-flax-vector-conversions'])
 
 source = [
     'fdim.c',

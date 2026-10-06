@@ -16,7 +16,7 @@ utils_env.Append(CPPPATH=[utils_inc])
 if env['HOST_OS'] != 'win32':
     utils_env.Append(CCFLAGS=['-Wall', '-fPIC', '-O3'])
 else:
-    utils_env.Append(CCFLAGS=['/W4'])
+    utils_env.Append(CCFLAGS=['-O3'])
 
 utils_objs = utils_env.StaticObject(utils_srcs)
 

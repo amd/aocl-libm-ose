@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008-2025 Advanced Micro Devices, Inc. All rights reserved.
+ * Copyright (C) 2008-2026 Advanced Micro Devices, Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without modification,
  * are permitted provided that the following conditions are met:
@@ -129,6 +129,12 @@ extern "C" {
 
   __m128 LIBM_FUNC_VEC(s, 4, fabsf)(__m128);
   __m256 LIBM_FUNC_VEC(s, 8, fabsf)(__m256);
+
+  /*avx512*/
+  #if defined(__AVX512__)
+    __m512d LIBM_FUNC_VEC(d, 8, fabs)(__m512d);
+    __m512 LIBM_FUNC_VEC(s, 16, fabsf)(__m512);
+  #endif
 #endif
 
 int test_v2d(test_data *data, int idx)  {
@@ -193,29 +199,39 @@ int test_v8s(test_data *data, int idx)  {
 }
 
 int test_v8d(test_data *data, int idx)  {
-/* later change this to #if defined(__AVX512__)*/
-#if 0
+#if (LIBM_PROTOTYPE != PROTOTYPE_GLIBC)
+#if defined(__AVX512__)
   double *ip  = (double*)data->ip;
   double *op  = (double*)data->op;
-  __m512d ip8 = _mm512_set_pd(ip[idx+7], ip[idx+6], ip[idx+5], ip[idx+4],
-                             ip[idx+3], ip[idx+2], ip[idx+1], ip[idx]);
-  __m512d op8 = LIBM_FUNC_VEC(d, 8, exp)(ip8);
-  _mm512_store_pd(&op[0], op8);
+  #if (LIBM_PROTOTYPE == PROTOTYPE_AOCL)
+    __m512d ip8 = _mm512_set_pd(ip[idx+7], ip[idx+6], ip[idx+5], ip[idx+4],
+                                ip[idx+3], ip[idx+2], ip[idx+1], ip[idx]);
+    __m512d op8 = LIBM_FUNC_VEC(d, 8, fabs)(ip8);
+    _mm512_store_pd(&op[0], op8);
+  #elif (LIBM_PROTOTYPE == PROTOTYPE_SVML)
+    vdAbs(8, &ip[idx], op);
+  #endif
+#endif
 #endif
   return 0;
 }
 
 int test_v16s(test_data *data, int idx)  {
-/* later change this to #if defined(__AVX512__)*/
-#if 0
+#if (LIBM_PROTOTYPE != PROTOTYPE_GLIBC)
+#if defined(__AVX512__)
   float *ip = (float*)data->ip;
   float *op  = (float*)data->op;
-  __m512 ip16 = _mm512_set_ps(ip[idx+15], ip[idx+14], ip[idx+13], ip[idx+12],
-                              ip[idx+11], ip[idx+10], ip[idx+9], ip[idx+8],
-                              ip[idx+7], ip[idx+6], ip[idx+5], ip[idx+4],
-                             ip[idx+3], ip[idx+2], ip[idx+1], ip[idx]);
-  __m512 op16 = LIBM_FUNC_VEC(s, 16, fabsf)(ip16);
-  _mm512_store_ps(&op[0], op16);
+  #if (LIBM_PROTOTYPE == PROTOTYPE_AOCL)
+    __m512 ip16 = _mm512_set_ps(ip[idx+15], ip[idx+14], ip[idx+13], ip[idx+12],
+                                ip[idx+11], ip[idx+10], ip[idx+9], ip[idx+8],
+                                ip[idx+7], ip[idx+6], ip[idx+5], ip[idx+4],
+                                ip[idx+3], ip[idx+2], ip[idx+1], ip[idx]);
+    __m512 op16 = LIBM_FUNC_VEC(s, 16, fabsf)(ip16);
+    _mm512_store_ps(&op[0], op16);
+  #elif (LIBM_PROTOTYPE == PROTOTYPE_SVML)
+    vsAbs(16, &ip[idx], op);
+  #endif
+#endif
 #endif
   return 0;
 }

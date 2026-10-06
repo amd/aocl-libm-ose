@@ -53,31 +53,34 @@ if env['HOST_OS'] != 'win32':
     if use_asan == 1:
         ccflags.append('-fsanitize=address')
 else:
-    ccflags = ['-DAVX_XOP_FMA4_FMA3',
-               '-DDEBUG=0',
+    ccflags = [
+               '-DAVX_XOP_FMA4_FMA3',
                '-DENABLE_AMDLIBM_API=1',
                '-DLIBABI=aocl',
-               '-D__AVX2__',
                '-Dlibalm_EXPORTS',
+               '-DUSE_AOCL_UTILS',
                '/W0',
                '/MP',
-               '/O2',
                '-Wno-c++11-narrowing',
-               '-m64',
                '-fdiagnostics-absolute-paths',
+               '-ferror-limit=0',
+               '-m64',
+               '-fPIC',
                '/DWIN32',
                '/D_WINDOWS',
-               '/DNDEBUG',
-               '-march=native',
+               '/GS-',
           ]
+    lib_build = env.get('ALM_LIB_BUILD', env['BUILD'])
+    if lib_build == 'debug':
+        ccflags.append('-MDd')
+        env['PDB'] = 'libalm.pdb'
+        env['CCPDBFLAGS'] = ['-Zi']
+    else:
+        ccflags.extend(['-MD', '/O2', '/Ob2', '/DNDEBUG'])
     if use_asan == 1:
         ccflags.append(['/fsanitize=address', '/Zi'])
-        ccflags.remove('/O2')
-
-if env['HOST_OS'] == 'win32':
-    if env['BUILD'] == 'debug':
-        env['PDB'] = 'libalm.pdb'
-        ccflags.remove('/O2')
+        if '/O2' in ccflags:
+            ccflags.remove('/O2')
 
 e = env.Clone()
 e.Append(
@@ -117,8 +120,14 @@ utils_objs, utils_inc = SConscript('#src/utils/SConscript',
                                    duplicate = 0)
 almenv.Append(CPPPATH=[utils_inc])
 
+# Added after utils clones almenv, so cpu detection stays on the baseline ISA.
+# fast clones `e`, so the arch flag is added there too.
+if env['HOST_OS'] == 'win32':
+    e.Append(CCFLAGS=['/arch:AVX2'])
+    almenv.Append(CCFLAGS=['/arch:AVX2'])
+
 # ffp-contract and -muse-unaligned-vector-move added only to almenv.
-# Not applied to utils (already built) or compat (clones `e`) or fast (clones `e` and adds ffpflag).
+# Not applied to utils (cloned above) or compat (clones `e`) or fast (clones `e` and adds ffpflag).
 _libm_flags = []
 if env.get('FFP_CONTRACT_FLAG'):
     _libm_flags.append(env['FFP_CONTRACT_FLAG'])
@@ -147,10 +156,11 @@ alm_objs += utils_objs
 lib_excludes = ['alm_env.c']
 lib_srcs = Glob('*.[c]', exclude=lib_excludes)
 
-# CMake src OBJECT library: LIBMCFLAGS then PRIVATE -O1. Apply after the
 # subdir loop so iface/optimized/arch/isa/ref keep their own -O*.
 if e['HOST_OS'] != 'win32':
     almenv.Append(CFLAGS=['-O1'])
+else:
+    almenv.Append(CCFLAGS=['-O1'])
 
 alm_objs += almenv.StaticObject(lib_srcs)
 

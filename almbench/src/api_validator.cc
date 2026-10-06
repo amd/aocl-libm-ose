@@ -149,7 +149,7 @@ static const map<string, vector<string>> api_table_amd = {
     {"exp10",     {"sd", "ss", "vrs4", "vrs8", "vrs16", "vrd2", "vrd4", "vrd8", "vrsa", "vrda"}},
     {"exp2",      {"sd", "ss", "vrs4", "vrs8", "vrs16", "vrd2", "vrd4", "vrd8", "vrsa", "vrda"}},
     {"expm1",     {"sd", "ss", "vrs4", "vrsa", "vrda"}},
-    {"fabs",      {"sd", "ss", "vrs4", "vrs8", "vrd2", "vrd4", "vrsa", "vrda"}},
+    {"fabs",      {"sd", "ss", "vrs4", "vrs8", "vrs16", "vrd2", "vrd4", "vrd8", "vrsa", "vrda"}},
     {"fdim",      {"sd", "ss"}},
     {"floor",     {"sd", "ss"}},
     {"fmax",      {"sd", "ss", "vrsa", "vrda"}},

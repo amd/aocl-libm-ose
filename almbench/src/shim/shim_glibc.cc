@@ -481,6 +481,7 @@ typedef __m512d (*gcc_erfc_vrd8_func_t)(__m512d);
 typedef __m512d (*gcc_exp_vrd8_func_t)(__m512d);
 typedef __m512d (*gcc_exp10_vrd8_func_t)(__m512d);
 typedef __m512d (*gcc_exp2_vrd8_func_t)(__m512d);
+typedef __m512d (*gcc_fabs_vrd8_func_t)(__m512d);
 typedef __m512d (*gcc_linearfrac_vrd8_func_t)(__m512d, __m512d, double, double, double, double);
 typedef __m512d (*gcc_log_vrd8_func_t)(__m512d);
 typedef __m512d (*gcc_log2_vrd8_func_t)(__m512d);
@@ -502,6 +503,7 @@ typedef __m512 (*gcc_erfc_vrs16_func_t)(__m512);
 typedef __m512 (*gcc_exp_vrs16_func_t)(__m512);
 typedef __m512 (*gcc_exp10_vrs16_func_t)(__m512);
 typedef __m512 (*gcc_exp2_vrs16_func_t)(__m512);
+typedef __m512 (*gcc_fabs_vrs16_func_t)(__m512);
 typedef __m512 (*gcc_linearfrac_vrs16_func_t)(__m512, __m512, float, float, float, float);
 typedef __m512 (*gcc_log_vrs16_func_t)(__m512);
 typedef __m512 (*gcc_log10_vrs16_func_t)(__m512);
@@ -855,6 +857,7 @@ static struct {
     gcc_exp_vrd8_func_t exp_vrd8;
     gcc_exp10_vrd8_func_t exp10_vrd8;
     gcc_exp2_vrd8_func_t exp2_vrd8;
+    gcc_fabs_vrd8_func_t fabs_vrd8;
     gcc_linearfrac_vrd8_func_t linearfrac_vrd8;
     gcc_log_vrd8_func_t log_vrd8;
     gcc_log2_vrd8_func_t log2_vrd8;
@@ -878,6 +881,7 @@ static struct {
     gcc_exp_vrs16_func_t exp_vrs16;
     gcc_exp10_vrs16_func_t exp10_vrs16;
     gcc_exp2_vrs16_func_t exp2_vrs16;
+    gcc_fabs_vrs16_func_t fabs_vrs16;
     gcc_linearfrac_vrs16_func_t linearfrac_vrs16;
     gcc_log_vrs16_func_t log_vrs16;
     gcc_log10_vrs16_func_t log10_vrs16;
@@ -1601,6 +1605,7 @@ static void init_gcc_symbols(void) {
     gcc_funcs.exp_vrd8 = nullptr;
     gcc_funcs.exp10_vrd8 = nullptr;
     gcc_funcs.exp2_vrd8 = nullptr;
+    gcc_funcs.fabs_vrd8 = nullptr;
     gcc_funcs.linearfrac_vrd8 = nullptr;
     gcc_funcs.log_vrd8 = nullptr;
     gcc_funcs.log2_vrd8 = nullptr;
@@ -1621,6 +1626,7 @@ static void init_gcc_symbols(void) {
     gcc_funcs.exp_vrs16 = nullptr;
     gcc_funcs.exp10_vrs16 = nullptr;
     gcc_funcs.exp2_vrs16 = nullptr;
+    gcc_funcs.fabs_vrs16 = nullptr;
     gcc_funcs.linearfrac_vrs16 = nullptr;
     gcc_funcs.log_vrs16 = nullptr;
     gcc_funcs.log10_vrs16 = nullptr;
@@ -3079,6 +3085,10 @@ SHIM_EXPORT void shim_exp10_vrd8(InParams<libm::AlignedM512d, double> *ipp) {
     ipp->op[0].data = gcc_funcs.exp10_vrd8(ipp->ip[0].data);
 }
 
+SHIM_EXPORT void shim_fabs_vrd8(InParams<libm::AlignedM512d, double> *ipp) {
+    ipp->op[0].data = gcc_funcs.fabs_vrd8(ipp->ip[0].data);
+}
+
 SHIM_EXPORT void shim_linearfrac_vrd8(InParams<libm::AlignedM512d, double> *ipp) {
     std::cout << "LinearFrac is not supported in GCC/GLIBC" << std::endl;
 }
@@ -3163,6 +3173,10 @@ SHIM_EXPORT void shim_exp10_vrs16(InParams<libm::AlignedM512, float> *ipp) {
 
 SHIM_EXPORT void shim_exp2_vrs16(InParams<libm::AlignedM512, float> *ipp) {
     ipp->op[0].data = gcc_funcs.exp2_vrs16(ipp->ip[0].data);
+}
+
+SHIM_EXPORT void shim_fabs_vrs16(InParams<libm::AlignedM512, float> *ipp) {
+    ipp->op[0].data = gcc_funcs.fabs_vrs16(ipp->ip[0].data);
 }
 
 SHIM_EXPORT void shim_linearfrac_vrs16(InParams<libm::AlignedM512, float> *ipp) {

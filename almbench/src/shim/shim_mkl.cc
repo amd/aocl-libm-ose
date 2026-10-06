@@ -381,6 +381,7 @@ typedef __m512d (*mkl_tanh_vrd8_func_t)(__m512d);
 typedef __m512d (*mkl_exp_vrd8_func_t)(__m512d);
 typedef __m512d (*mkl_exp10_vrd8_func_t)(__m512d);
 typedef __m512d (*mkl_exp2_vrd8_func_t)(__m512d);
+typedef void (*mkl_fabs_vrd8_func_t)(int, const double*, double*);
 typedef __m512d (*mkl_linearfrac_vrd8_func_t)(int, const double*, const double*, double, double, double, double, double*);
 typedef __m512d (*mkl_log_vrd8_func_t)(__m512d);
 typedef __m512d (*mkl_log2_vrd8_func_t)(__m512d);
@@ -402,6 +403,7 @@ typedef __m512 (*mkl_erfc_vrs16_func_t)(__m512);
 typedef __m512 (*mkl_exp_vrs16_func_t)(__m512);
 typedef __m512 (*mkl_exp10_vrs16_func_t)(__m512);
 typedef __m512 (*mkl_exp2_vrs16_func_t)(__m512);
+typedef void (*mkl_fabs_vrs16_func_t)(int, const float*, float*);
 typedef __m512 (*mkl_linearfrac_vrs16_func_t)(int, const float*,
     const float*, float, float, float, float, float*);
 typedef __m512 (*mkl_log_vrs16_func_t)(__m512);
@@ -761,6 +763,7 @@ static struct {
     mkl_exp_vrd8_func_t exp_vrd8;
     mkl_exp10_vrd8_func_t exp10_vrd8;
     mkl_exp2_vrd8_func_t exp2_vrd8;
+    mkl_fabs_vrd8_func_t fabs_vrd8;
     mkl_linearfrac_vrd8_func_t linearfrac_vrd8;
     mkl_log_vrd8_func_t log_vrd8;
     mkl_log2_vrd8_func_t log2_vrd8;
@@ -784,6 +787,7 @@ static struct {
     mkl_exp_vrs16_func_t exp_vrs16;
     mkl_exp10_vrs16_func_t exp10_vrs16;
     mkl_exp2_vrs16_func_t exp2_vrs16;
+    mkl_fabs_vrs16_func_t fabs_vrs16;
     mkl_linearfrac_vrs16_func_t linearfrac_vrs16;
     mkl_log_vrs16_func_t log_vrs16;
     mkl_log10_vrs16_func_t log10_vrs16;
@@ -1229,6 +1233,7 @@ static void init_mkl_symbols(void) {
     mkl_funcs.powx_vrd8 = load_mkl_symbol<mkl_powx_vrd8_func_t>(mkl_vma, "vdPowx");
     mkl_funcs.sincos_vrd8 = load_mkl_symbol<mkl_sincos_vrd8_func_t>(mkl_vml, "__svml_sincos8");
     mkl_funcs.sqrt_vrd8 = load_mkl_symbol<mkl_sqrt_vrd8_func_t>(mkl_vml, "__svml_sqrt8");
+    mkl_funcs.fabs_vrd8 = load_mkl_symbol<mkl_fabs_vrd8_func_t>(mkl_vma, "vdAbs");
     mkl_funcs.linearfrac_vrd8 = load_mkl_symbol<mkl_linearfrac_vrd8_func_t>(mkl_vma, "vdLinearFrac");
     mkl_funcs.acos_vrd8 = load_mkl_symbol<mkl_acos_vrd8_func_t>(mkl_vml, "__svml_acos8");
     mkl_funcs.asin_vrd8 = load_mkl_symbol<mkl_asin_vrd8_func_t>(mkl_vml, "__svml_asin8");
@@ -1254,6 +1259,7 @@ static void init_mkl_symbols(void) {
     mkl_funcs.powx_vrs16 = load_mkl_symbol<mkl_powx_vrs16_func_t>(mkl_vma, "vsPowx");
     mkl_funcs.sincos_vrs16 = load_mkl_symbol<mkl_sincos_vrs16_func_t>(mkl_vml, "__svml_sincosf16");
     mkl_funcs.sqrt_vrs16 = load_mkl_symbol<mkl_sqrt_vrs16_func_t>(mkl_vml, "__svml_sqrtf16");
+    mkl_funcs.fabs_vrs16 = load_mkl_symbol<mkl_fabs_vrs16_func_t>(mkl_vma, "vsAbs");
     mkl_funcs.linearfrac_vrs16 = load_mkl_symbol<mkl_linearfrac_vrs16_func_t>(mkl_vma, "vsLinearFrac");
     mkl_funcs.acos_vrs16 = load_mkl_symbol<mkl_acos_vrs16_func_t>(mkl_vml, "__svml_acosf16");
     mkl_funcs.asin_vrs16 = load_mkl_symbol<mkl_asin_vrs16_func_t>(mkl_vml, "__svml_asinf16");
@@ -2621,6 +2627,12 @@ SHIM_EXPORT void shim_exp10_vrd8(InParams<libm::AlignedM512d, double> *ipp) {
     ipp->op[0].data = mkl_funcs.exp10_vrd8(ipp->ip[0].data);
 }
 
+SHIM_EXPORT void shim_fabs_vrd8(InParams<libm::AlignedM512d, double> *ipp) {
+    double *ip = (double*)&ipp->ip[0].data;
+    double *op = (double*)&ipp->op[0].data;
+    mkl_funcs.fabs_vrd8(8, ip, op);
+}
+
 SHIM_EXPORT void shim_linearfrac_vrd8(InParams<libm::AlignedM512d, double> *ipp) {
     double *ipa = (double *)&ipp->ip[0].data;
     double *ipb = (double *)&ipp->ip[1].data;
@@ -2708,6 +2720,12 @@ SHIM_EXPORT void shim_exp10_vrs16(InParams<libm::AlignedM512, float> *ipp) {
 
 SHIM_EXPORT void shim_exp2_vrs16(InParams<libm::AlignedM512, float> *ipp) {
     ipp->op[0].data = mkl_funcs.exp2_vrs16(ipp->ip[0].data);
+}
+
+SHIM_EXPORT void shim_fabs_vrs16(InParams<libm::AlignedM512, float> *ipp) {
+    float *ip = (float*)&ipp->ip[0].data;
+    float *op = (float*)&ipp->op[0].data;
+    mkl_funcs.fabs_vrs16(16, ip, op);
 }
 
 SHIM_EXPORT void shim_linearfrac_vrs16(InParams<libm::AlignedM512, float> *ipp) {

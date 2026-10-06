@@ -2,7 +2,7 @@
   function: fabs
   test_sets:
   - id: range-tests_01
-    variants: [ss, vrs4, vrs8, vrsa]
+    variants: [ss, vrs4, vrs8, vrs16, vrsa]
     tests:
     - id: fabs_001
       description: 'Full value distribution range tests: [-FLT_MAX, -SMALLEST_SUBNORMAL] expstep'
@@ -55,7 +55,7 @@
 
 #Double precision
   - id: range-tests_02
-    variants: [sd, vrd2, vrd4, vrda]
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
     - id: fabs_001
       description: 'Full value distribution range tests: [-DBL-MAX, -SMALLEST_SUBNORMAL] expstep'

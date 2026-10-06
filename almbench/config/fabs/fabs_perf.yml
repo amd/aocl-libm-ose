@@ -5,7 +5,7 @@
   steps: [10000]
   test_sets:
   - id: range-tests_01
-    variants: [ss, vrs4, vrs8, vrsa]
+    variants: [ss, vrs4, vrs8, vrs16, vrsa]
     tests:
 # Single Precision
     - id: fabs_001
@@ -20,7 +20,7 @@
 
 #Double precision
   - id: range-tests_02
-    variants: [sd, vrd2, vrd4, vrda]
+    variants: [sd, vrd2, vrd4, vrd8, vrda]
     tests:
     - id: fabs_001
       description: 'Positive values: x in [SMALLEST_SUBNORMAL, DBL_MAX], linearstep'

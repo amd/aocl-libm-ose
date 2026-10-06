@@ -54,6 +54,8 @@ if e['HOST_OS'] != 'win32':
     # Match CMake avxsrcs: ISA_CFLAGS + -mavx (isaflag/-DAVX_XOP is unused).
     isa_flags.extend(['-Wall', '-W', '-fPIC', '-O3', '-flax-vector-conversions',
                       '-mavx'])
+else:
+    isa_flags.extend(['-O3', '-flax-vector-conversions', '-mavx'])
 
 e.Append(
     CPPPATH = incpaths,

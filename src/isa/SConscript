@@ -87,7 +87,7 @@ isa_header = joinpath(Dir('#src/isa').abspath, 'x86_isa.h')
 if e['HOST_OS'] != 'win32':
     isa_common_flags = ['-mfma', '-O3', '-fPIC', '-flax-vector-conversions']
 else:
-    isa_common_flags = ['-mfma', '-O3']
+    isa_common_flags = ['-mfma', '-O3', '-flax-vector-conversions']
 
 isa_objs = []
 
@@ -124,6 +124,8 @@ for isa_name, isa_def, has_avx512 in isa_list:
         CFLAGS = isa_cflags,
         CPPPATH = isa_includes,
     )
+    if e['HOST_OS'] == 'win32':
+        isa_env.Append(CCFLAGS=['-O3'])
 
     # Build objects into ISA-specific subdirectory to avoid target conflicts
     for src in srcs:
@@ -196,6 +198,8 @@ for isa_name, build_flag, isa_flags, vrda_tpl, vrsa_tpl, vrda_funcs, vrsa_funcs 
                 CFLAGS = tpl_base_cflags + ['-DALM_FUNC=' + func],
                 CPPPATH = isa_includes,
             )
+            if e['HOST_OS'] == 'win32':
+                tpl_env.Append(CCFLAGS=['-O3'])
             target = joinpath(isa_name, prefix + '_' + func)
             isa_objs.append(tpl_env.StaticObject(target=target, source=template_src))
 

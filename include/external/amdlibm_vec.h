@@ -1214,6 +1214,20 @@ extern "C" {
    */
   __m512 amd_vrs16_sqrtf (__m512 x);
 
+/* Absolute value */
+  /**
+   * @brief Computes absolute value per-lane for eight double-precision elements.
+   * @param x Input vector.
+   * @return Vector of absolute values (sign bit cleared; NaN payloads preserved).
+   */
+  __m512d amd_vrd8_fabs (__m512d x);
+  /**
+   * @brief Computes absolute value per-lane for sixteen single-precision elements.
+   * @param x Input vector.
+   * @return Vector of absolute values (sign bit cleared; NaN payloads preserved).
+   */
+  __m512 amd_vrs16_fabsf (__m512 x);
+
 /* Error */
   /**
    * @brief Computes erf per-lane for eight double-precision elements.

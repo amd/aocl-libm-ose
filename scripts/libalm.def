@@ -158,6 +158,7 @@ EXPORTS
     amd_vrd8_sincos
     amd_vrd8_linearfrac
     amd_vrd8_sqrt
+    amd_vrd8_fabs
     amd_vrda_cbrt
     amd_vrda_cos
     amd_vrda_exp
@@ -241,6 +242,7 @@ EXPORTS
     amd_vrs16_erfcf
     amd_vrs16_expf
     amd_vrs16_sqrtf
+    amd_vrs16_fabsf
     amd_vrs16_linearfracf
     amd_vrd8_exp2
     amd_vrd8_exp10

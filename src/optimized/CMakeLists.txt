@@ -25,6 +25,9 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
+# Vector array-wrapper template lists (mirrors optimized_srcs.py for SCons)
+include(${CMAKE_CURRENT_SOURCE_DIR}/optimized_srcs.cmake)
+
 set(OPTSRC
     fdim.c
     fdimf.c
@@ -171,3 +174,9 @@ set(AVX512_SRCS ${ARCH_OPT_SRCS} ${CMPLX_SRCS} ${FILTERED_VEC_SRCS_AVX512} ${FIL
 
 set(AVX2_SRCS   ${AVX2_SRCS}   PARENT_SCOPE)
 set(AVX512_SRCS ${AVX512_SRCS} PARENT_SCOPE)
+
+# Template lists and paths are also consumed by src/isa and src/arch.
+foreach(_var VRDA_UNARY_AVX2_FUNCS VRSA_UNARY_AVX2_FUNCS AVX2_VRDA_TEMPLATE AVX2_VRSA_TEMPLATE
+             VRDA_UNARY_AVX512_FUNCS VRSA_UNARY_AVX512_FUNCS AVX512_VRDA_TEMPLATE AVX512_VRSA_TEMPLATE)
+    set(${_var} ${${_var}} PARENT_SCOPE)
+endforeach()

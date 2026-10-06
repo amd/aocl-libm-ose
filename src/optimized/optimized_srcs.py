@@ -79,11 +79,10 @@ _OPT_COMMON_SRCS = [
 # List of unary double functions for vrda AVX2 template.
 # Each function generates a vrda_<name> wrapper (e.g., vrda_sin, vrda_cos).
 # The wrapper calls the corresponding vrd4_<name> 4-wide vector function.
-# NOTE: Keep in sync with VRDA_UNARY_AVX2_FUNCS in CMakeLists.txt (CMake).
-# NOTE: fabs excluded - standalone (no AVX-512 vrd8_* kernels for unified template).
+# NOTE: Keep in sync with VRDA_UNARY_AVX2_FUNCS in optimized_srcs.cmake (CMake).
 VRDA_UNARY_AVX2_FUNCS = [
     'sin', 'cos', 'tan', 'tanh', 'exp', 'exp2', 'exp10', 'log', 'log2',
-    'asin', 'acos', 'atan', 'sqrt', 'round', 'cosh',
+    'asin', 'acos', 'atan', 'sqrt', 'round', 'cosh', 'fabs',
     'erf', 'erfc', 'erfinv', 'erfcinv',
     'cdfnorm', 'cdfnorminv',
 ]
@@ -91,11 +90,11 @@ VRDA_UNARY_AVX2_FUNCS = [
 # List of unary float functions for vrsa AVX2 template.
 # Each function generates a vrsa_<name> wrapper (e.g., vrsa_sinf, vrsa_cosf).
 # The wrapper calls the corresponding vrs8_<name> 8-wide vector function.
-# NOTE: Keep in sync with VRSA_UNARY_AVX2_FUNCS in CMakeLists.txt (CMake).
-# NOTE: fabsf, cbrtf excluded - standalone (no AVX-512 vrs16_* kernels for unified template).
+# NOTE: Keep in sync with VRSA_UNARY_AVX2_FUNCS in optimized_srcs.cmake (CMake).
+# NOTE: cbrtf excluded - standalone (no AVX-512 vrs16_* kernel for unified template).
 VRSA_UNARY_AVX2_FUNCS = [
     'sinf', 'cosf', 'tanf', 'expf', 'exp2f', 'exp10f', 'logf', 'log2f', 'log10f',
-    'asinf', 'atanf', 'acosf', 'sqrtf', 'roundf',
+    'asinf', 'atanf', 'acosf', 'sqrtf', 'roundf', 'fabsf',
     'erff', 'erfcf', 'tanhf', 'coshf',
 ]
 
@@ -111,10 +110,10 @@ AVX2_VRSA_TEMPLATE = 'vec/avx2/vrsa_unary_avx2.c'
 # List of unary double functions for vrda AVX-512 template.
 # Each function generates a vrda_<name> wrapper (e.g., vrda_sin, vrda_cos).
 # The wrapper calls the corresponding vrd8_<name> 8-wide vector function.
-# NOTE: Keep in sync with VRDA_UNARY_AVX512_FUNCS in CMakeLists.txt (CMake).
+# NOTE: Keep in sync with VRDA_UNARY_AVX512_FUNCS in optimized_srcs.cmake (CMake).
 VRDA_UNARY_AVX512_FUNCS = [
     'sin', 'cos', 'tan', 'tanh', 'exp', 'exp2', 'exp10', 'log', 'log2',
-    'asin', 'acos', 'atan', 'sqrt', 'round', 'cosh',
+    'asin', 'acos', 'atan', 'sqrt', 'round', 'cosh', 'fabs',
     'erf', 'erfc', 'erfinv', 'erfcinv',
     'cdfnorm', 'cdfnorminv',
 ]
@@ -122,10 +121,10 @@ VRDA_UNARY_AVX512_FUNCS = [
 # List of unary float functions for vrsa AVX-512 template.
 # Each function generates a vrsa_<name> wrapper (e.g., vrsa_sinf, vrsa_cosf).
 # The wrapper calls the corresponding vrs16_<name> 16-wide vector function.
-# NOTE: Keep in sync with VRSA_UNARY_AVX512_FUNCS in CMakeLists.txt (CMake).
+# NOTE: Keep in sync with VRSA_UNARY_AVX512_FUNCS in optimized_srcs.cmake (CMake).
 VRSA_UNARY_AVX512_FUNCS = [
     'sinf', 'cosf', 'tanf', 'expf', 'exp2f', 'exp10f', 'logf', 'log2f', 'log10f',
-    'asinf', 'atanf', 'acosf', 'sqrtf', 'roundf',
+    'asinf', 'atanf', 'acosf', 'sqrtf', 'roundf', 'fabsf',
     'erff', 'erfcf', 'tanhf', 'coshf',
 ]
 

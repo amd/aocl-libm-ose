@@ -46,9 +46,7 @@ if env['HOST_OS'] != 'win32':
     if env.get('ALM_LIB_BUILD', env.get('BUILD')) != 'debug':
         ccflags.append('-O3')
 else:
-    if '-Dlibalm_EXPORTS' in e['CCFLAGS']:
-        e['CCFLAGS'].remove('-Dlibalm_EXPORTS')
-    ccflags = ['-Dlibalmfast_EXPORTS']
+    ccflags = ['-Dlibalmfast_EXPORTS', '-mavx2', '-mfma']
 
 if env.get('FFP_CONTRACT_FLAG'):
     ccflags.append(env['FFP_CONTRACT_FLAG'])
@@ -97,9 +95,10 @@ if e['HOST_OS'] != 'win32':
     alm_main_obj = mainenv.SharedObject(target='alm_main', source=joinpath('#src', 'alm_main.c'))
     almfastso = eso.SharedLibrary('almfast', fast_objs + alm_main_obj)
 else:
-    almfast = e.StaticLibrary('almfast-static', fast_objs)
+    # Match CMake OUTPUT_NAME libalmfast (libalmfast.dll / libalmfast-static.lib).
+    almfast = e.StaticLibrary('libalmfast-static', fast_objs)
     e['WINDOWS_INSERT_DEF']=1
-    almfastso = e.SharedLibrary('almfast', fast_objs, no_import_lib=False)
+    almfastso = e.SharedLibrary('libalmfast', fast_objs, no_import_lib=False)
 
 installdir = env['installdirs']
 if 'install' in COMMAND_LINE_TARGETS:

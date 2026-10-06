@@ -308,6 +308,16 @@ Round
 Minimum, Maximum, and Difference
 =================================
 
+Fabs
+----
+
+.. doxygenfunction:: amd_vrs16_fabsf
+  :project: libm
+
+.. doxygenfunction:: amd_vrd8_fabs
+  :project: libm
+
+
 Arithmetic Functions
 ====================
 

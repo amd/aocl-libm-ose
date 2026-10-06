@@ -61,7 +61,7 @@ if e['HOST_OS'] != 'win32':
     isa_flags = ['-mavx2', '-mfma', '-O3', '-fPIC', '-flax-vector-conversions',
                  '-fcf-protection=none']
 else:
-    isa_flags = ['-mavx2', '-mfma', '-O3']
+    isa_flags = ['-mavx2', '-mfma', '-O3', '-flax-vector-conversions']
 
 e.Append(
     CPPPATH = incpaths,

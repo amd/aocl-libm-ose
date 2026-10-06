@@ -30,6 +30,8 @@ from os.path import join as joinpath
 e = env.Clone()
 if e['HOST_OS'] != 'win32':
     e.Append(CFLAGS=['-O3'])
+else:
+    e.Append(CCFLAGS=['-O3'])
 
 experiment_src=[]
 

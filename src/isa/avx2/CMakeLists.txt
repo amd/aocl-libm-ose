@@ -34,7 +34,6 @@ set(AVX2_CSRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/vrs4_expm1f_fma3.c
     ${CMAKE_CURRENT_SOURCE_DIR}/vrs4_log1pf_fma3.c
     ${CMAKE_CURRENT_SOURCE_DIR}/vrd2_cbrt_fma3.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/vrd2_exp10_fma3.c
     ${CMAKE_CURRENT_SOURCE_DIR}/vrd2_log10_fma3.c
     ${CMAKE_CURRENT_SOURCE_DIR}/vrd2_log1p_fma3.c
     ${CMAKE_CURRENT_SOURCE_DIR}/vrda_expm1_fma3.c

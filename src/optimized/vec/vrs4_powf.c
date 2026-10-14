@@ -38,6 +38,8 @@
 #define AMD_LIBM_FMA_USABLE 0           /* needed for poly.h */
 #include <libm/poly-vec.h>
 
+#include "../powf_data.h"
+
 #define VECTOR_LENGTH 4
 #define N 8
 #define TABLE_SIZE (1ULL << N)
@@ -46,17 +48,13 @@ extern double log_256[];
 extern const double log_f_inv_256[];
 #define TAB_F_INV log_f_inv_256
 #define TAB_LOG   log_256
-#define MANT_MASK_N  (0x007F8000U)
 #define MANT_MASK_N1 (0x0000080000000000ULL)
-#define SINGLE_PRECISION_BIAS 127
-#define SINGLE_PRECISION_MANTISSA 0x007FFFFFU
-#define ONE_BY_TWO 0x3f000000U
 
 /*
-v_i32x4_t float_bias =  _MM_SET1_I32(SINGLE_PRECISION_BIAS);
+v_i32x4_t float_bias =  _MM_SET1_I32(POWF_SINGLE_PRECISION_BIAS);
 v_u64x4_t mantissa_bits = _MM_SET1_I64(DOUBLE_PRECISION_MANTISSA);
-v_u64x4_t one_by_two = _MM_SET1_I64(ONE_BY_TWO);
-v_u64x4_t mant_8_bits = _MM_SET1_I64(MANT_MASK_N);
+v_u64x4_t one_by_two = _MM_SET1_I64(POWF_ONE_BY_TWO);
+v_u64x4_t mant_8_bits = _MM_SET1_I64(POWF_MANT_MASK_N);
 */
 
 static struct {
@@ -68,29 +66,29 @@ static struct {
     v_f64x4_t ln2;
     v_f32x4_t zero;
 } v_log_data = {
-    .ln2    = _MM_SET1_PD4(0x1.62e42fefa39efp-1), /* ln(2) */
+    .ln2    = _MM_SET1_PD4(POWF_LOG_LN2), /* ln(2) */
     .zero   = _MM_SET1_PS4(0.0f),
-    .v_min  = _MM_SET1_I32(0x00800000),
-    .v_max  = _MM_SET1_I32(0x7f800000),
+    .v_min  = _MM_SET1_I32(POWF_F32_MIN_NORMAL),
+    .v_max  = _MM_SET1_I32(POWF_F32_POS_INF),
 
-    .float_bias =    _MM_SET1_I32(SINGLE_PRECISION_BIAS),
-    .mantissa_bits = _MM_SET1_I32(SINGLE_PRECISION_MANTISSA),
+    .float_bias =    _MM_SET1_I32(POWF_SINGLE_PRECISION_BIAS),
+    .mantissa_bits = _MM_SET1_I32(POWF_SINGLE_PRECISION_MANTISSA),
     .infinity =      _MM_SET1_I64(0x7ff0000000000000),
-    .one_by_two =    _MM_SET1_I32(ONE_BY_TWO),
-    .mant_8_bits =   _MM_SET1_I32(MANT_MASK_N),
+    .one_by_two =    _MM_SET1_I32(POWF_ONE_BY_TWO),
+    .mant_8_bits =   _MM_SET1_I32(POWF_MANT_MASK_N),
 
     /*
     * Polynomial constants, 1/x! (reciprocal x)
     */
     .poly = { /* skip for 0/1 and 1/1 */
-        0x1.0000000000000p-1,    /* 1/2 */
-        0x1.5555555555555p-2,    /* 1/3 */
-        0x1.0000000000000p-2,    /* 1/4 */
-        0x1.999999999999ap-3,    /* 1/5 */
-        0x1.5555555555555p-3,    /* 1/6 */
-        0x1.2492492492492p-3,    /* 1/7 */
-        0x1.0000000000000p-3,    /* 1/8 */
-        0x1.c71c71c71c71cp-4,    /* 1/9 */
+        POWF_LOG_C2,    /* 1/2 */
+        POWF_LOG_C3,    /* 1/3 */
+        POWF_LOG_C4,    /* 1/4 */
+        POWF_LOG_C5,    /* 1/5 */
+        POWF_LOG_C6,    /* 1/6 */
+        POWF_LOG_C7,    /* 1/7 */
+        POWF_LOG_C8,    /* 1/8 */
+        POWF_LOG_C9,    /* 1/9 */
     },
 };
 
@@ -102,22 +100,22 @@ static struct {
     v_f32x4_t   expf_maxf, expf_minf;
     v_i32x4_t   infinity;
 } expf_v4_data  = {
-    .ln2by_tblsz = _MM_SET1_PD4(0x1.62e42fefa39efp-7),
-    .tblsz_byln2 = _MM_SET1_PD4(0x1.71547652b82fep+0),
-    .Huge = _MM_SET1_PD4(0x1.8000000000000p+52),
-    .mask = _MM_SET1_I64(0x7fffffffffffffff),
-    .expf_max = _MM_SET1_I64(0x4056000000000000),
-    .infinity    =  _MM_SET1_I32(0x7f800000),
+    .ln2by_tblsz = _MM_SET1_PD4(POWF_LN2BY_TBLSZ),
+    .tblsz_byln2 = _MM_SET1_PD4(POWF_TBLSZ_BYLN2),
+    .Huge = _MM_SET1_PD4(POWF_EXP_HUGE),
+    .mask = _MM_SET1_I64(POWF_F64_ABS_MASK),
+    .expf_max = _MM_SET1_I64(POWF_EXPF_MAX_U64),
+    .infinity    =  _MM_SET1_I32(POWF_F32_POS_INF),
     .expf_minf    =  _MM_SET1_PS4(-0x1.9fe368p6f),
 
     .expf_maxf    =  _MM_SET1_PS4(88.7228393f),
     .poly = {
-        0x1.0000014439a91p0,
-        0x1.62e43170e3344p-1,
-        0x1.ebf906bc4c115p-3,
-        0x1.c6ae2bb88c0c8p-5,
-        0x1.3d1079db4ef69p-7,
-        0x1.5f8905cb0cc4ep-10
+        POWF_EXP_D1,
+        POWF_EXP_D2,
+        POWF_EXP_D3,
+        POWF_EXP_D4,
+        POWF_EXP_D5,
+        POWF_EXP_D6,
     },
 };
 

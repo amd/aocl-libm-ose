@@ -146,7 +146,7 @@ int test_v2d(test_data *data, int idx)  {
     __m128d op2 = LIBM_FUNC_VEC(d, 2, fabs)(ip2);
     _mm_store_pd(&op[0], op2);
   #elif (LIBM_PROTOTYPE == PROTOTYPE_SVML)
-    vdAbs(2, ip, op);
+    vdAbs(2, &ip[idx], op);
   #endif
 #endif
   return 0;
@@ -161,7 +161,7 @@ int test_v4s(test_data *data, int idx)  {
     __m128 op4 = LIBM_FUNC_VEC(s, 4, fabsf)(ip4);
     _mm_store_ps(&op[0], op4);
   #elif (LIBM_PROTOTYPE == PROTOTYPE_SVML)
-    vsAbs(4, ip, op);
+    vsAbs(4, &ip[idx], op);
   #endif
 #endif
   return 0;
@@ -176,7 +176,7 @@ int test_v4d(test_data *data, int idx)  {
     __m256d op4 = LIBM_FUNC_VEC(d, 4, fabs)(ip4);
     _mm256_store_pd(&op[0], op4);
   #elif (LIBM_PROTOTYPE == PROTOTYPE_SVML)
-    vdAbs(4, ip, op);
+    vdAbs(4, &ip[idx], op);
   #endif
 #endif
   return 0;
@@ -192,7 +192,7 @@ int test_v8s(test_data *data, int idx)  {
     __m256 op8 = LIBM_FUNC_VEC(s, 8, fabsf)(ip8);
     _mm256_store_ps(&op[0], op8);
   #elif (LIBM_PROTOTYPE == PROTOTYPE_SVML)
-    vsAbs(8, ip, op);
+    vsAbs(8, &ip[idx], op);
   #endif
 #endif
   return 0;

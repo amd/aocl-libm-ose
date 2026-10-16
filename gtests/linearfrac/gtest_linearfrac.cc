@@ -658,6 +658,253 @@ TEST_P(AccuTestFixtureDouble, INPLACE_VECTOR_ARRAY_DOUBLES) {
 }
 
 /*****************************************************************************/
+/***                        Array length sweep (mask tails)                ***/
+/*****************************************************************************/
+#if (LIBM_PROTOTYPE == PROTOTYPE_AOCL)
+/*
+ * The parameterised array tests above are driven by a single -c <count>, so the
+ * partial-vector tail of the array wrappers is only ever exercised at whatever
+ * remainder that one count happens to produce. The AVX2 wrappers step 4 doubles
+ * / 8 floats per iteration and the AVX-512 ones step 8 doubles / 16 floats, so a
+ * count that is a multiple of 16 leaves every tail path in both untested.
+ *
+ * These two tests walk every length from -1 to 40 and then across the 64 and
+ * 128 element boundaries, which covers:
+ *   - the length <= 0 early return, for both 0 and a negative length
+ *   - lengths below one vector, for both 256-bit and 512-bit widths
+ *   - every possible remainder mod 4, 8 and 16
+ *
+ * Each length is checked three ways: against a scalar fma() reference, for
+ * writes outside [0, length) using guard zones on the output buffer, and for
+ * in-place agreeing with out-of-place for both result == a and result == b.
+ *
+ * b carries +/-Inf and NaN at lane positions that land in both full vectors
+ * and tails: the fast path must return the numerator for those without ever
+ * evaluating the denominator.
+ *
+ * AOCL only: the GLIBC callbacks are no-ops and SVML has no such fast path.
+ */
+static const double kSweepParams[][4] = {
+  { 2.0,  3.0,  4.0,  5.0 },   /* general path: two FMAs and a divide         */
+  { 2.0,  3.0,  0.0,  1.0 },   /* fast path: scaleb == +0 && shiftb == 1      */
+  { 2.0,  3.0, -0.0,  1.0 },   /* fast path: scaleb == -0 && shiftb == 1      */
+  { 1.0,  0.0,  1.0, -1.0 },   /* denominator reaches exactly zero            */
+};
+static const int kSweepNumParams = 4;
+
+static const int kSweepLens[] = {
+  -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+  21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+  40, 63, 64, 65, 127, 128, 129,
+};
+static const int kSweepNumLens = (int)(sizeof(kSweepLens) / sizeof(kSweepLens[0]));
+static const int kSweepMaxLen = 129;
+
+/* The reference has to round exactly like the wrapper it checks, so the
+   float sweep must evaluate in float rather than double-rounding through
+   double. */
+static inline double SweepFma(double x, double y, double z)
+{
+  return fma(x, y, z);
+}
+
+static inline float SweepFma(float x, float y, float z)
+{
+  return fmaf(x, y, z);
+}
+
+template <typename T, typename GuardT>
+static void RunLinearFracLengthSweep(int (*test_func)(test_data *, int),
+                                     GuardT guard_pattern)
+{
+  const uint32_t GUARD_SIZE = ALM_GUARD_ZONE_SIZE;
+  std::vector<T> a(kSweepMaxLen), b(kSweepMaxLen);
+  std::vector<T> inplace(kSweepMaxLen);
+  std::vector<T> guarded(GUARD_SIZE + kSweepMaxLen + GUARD_SIZE);
+
+  for (int i = 0; i < kSweepMaxLen; i++) {
+    a[i] = (T)(1.0 + i * 0.25);
+    b[i] = (T)(2.0 - i * 0.125);
+    /* i == 8 is kept finite: it is the exactly-zero denominator for params 3 */
+    if (i % 6 == 5)
+      b[i] = (T)INFINITY;
+    else if (i % 9 == 7)
+      b[i] = (T)NAN;
+    else if (i % 13 == 2)
+      b[i] = (T)-INFINITY;
+  }
+
+  for (int p = 0; p < kSweepNumParams; p++) {
+    T scalea = (T)kSweepParams[p][0];
+    T shifta = (T)kSweepParams[p][1];
+    T scaleb = (T)kSweepParams[p][2];
+    T shiftb = (T)kSweepParams[p][3];
+
+    for (int l = 0; l < kSweepNumLens; l++) {
+      const int n = kSweepLens[l];
+      const int span = n > 0 ? n : 0;
+      test_data data;
+
+      /* out-of-place, into a guarded buffer */
+      InitGuardZone(&guarded[0], GUARD_SIZE, guard_pattern);
+      T *op = &guarded[0] + GUARD_SIZE;
+      InitGuardZone(op + span, GUARD_SIZE, guard_pattern);
+
+      data.ip  = (void *)&a[0];
+      data.ip1 = (void *)&b[0];
+      data.ip2 = (void *)&scalea;
+      data.ip3 = (void *)&shifta;
+      data.ip4 = (void *)&scaleb;
+      data.ip5 = (void *)&shiftb;
+      data.op  = (void *)op;
+      test_func(&data, n);
+
+      EXPECT_EQ(CheckGuardZone(&guarded[0], GUARD_SIZE, guard_pattern,
+                               "BEFORE data", 0), 0)
+        << "wrote before the output buffer at length " << n << ", params " << p;
+      EXPECT_EQ(CheckGuardZone(op + span, GUARD_SIZE, guard_pattern,
+                               "AFTER data", 0), 0)
+        << "wrote past length " << n << ", params " << p;
+
+      /* every element must equal the scalar fma() form of the same expression */
+      for (int i = 0; i < n; i++) {
+        T num = SweepFma(scalea, a[i], shifta);
+        T den = SweepFma(scaleb, b[i], shiftb);
+        /* the wrappers skip the divide entirely when the denominator is a
+           constant 1 (scaleb == +/-0 && shiftb == 1), so the reference must */
+        T expected = (scaleb == (T)0 && shiftb == (T)1) ? num : num / den;
+        T got = op[i];
+        bool ok = (std::isnan((double)expected) && std::isnan((double)got)) ||
+                  (expected == got);
+        EXPECT_TRUE(ok) << "length " << n << " params " << p << " index " << i
+                        << ": got " << got << ", expected " << expected;
+        if (!ok) break;
+      }
+
+      /* in-place result == a must agree with out-of-place */
+      for (int i = 0; i < kSweepMaxLen; i++) inplace[i] = a[i];
+      data.ip  = (void *)&inplace[0];
+      data.ip1 = (void *)&b[0];
+      data.op  = (void *)&inplace[0];
+      test_func(&data, n);
+      for (int i = 0; i < n; i++) {
+        bool ok = (std::isnan((double)op[i]) && std::isnan((double)inplace[i])) ||
+                  (op[i] == inplace[i]);
+        EXPECT_TRUE(ok) << "in-place result==a differs at length " << n
+                        << " params " << p << " index " << i;
+        if (!ok) break;
+      }
+
+      /* in-place result == b must agree with out-of-place */
+      for (int i = 0; i < kSweepMaxLen; i++) inplace[i] = b[i];
+      data.ip  = (void *)&a[0];
+      data.ip1 = (void *)&inplace[0];
+      data.op  = (void *)&inplace[0];
+      test_func(&data, n);
+      for (int i = 0; i < n; i++) {
+        bool ok = (std::isnan((double)op[i]) && std::isnan((double)inplace[i])) ||
+                  (op[i] == inplace[i]);
+        EXPECT_TRUE(ok) << "in-place result==b differs at length " << n
+                        << " params " << p << " index " << i;
+        if (!ok) break;
+      }
+    }
+  }
+}
+
+TEST(LinearFracLengthSweep, ACCURACY_VECTOR_ARRAY_DOUBLES_LENGTH_SWEEP) {
+  RunLinearFracLengthSweep<double, uint64_t>(test_vad, ALM_GUARD_PATTERN_F64);
+}
+
+TEST(LinearFracLengthSweep, ACCURACY_VECTOR_ARRAY_FLOATS_LENGTH_SWEEP) {
+  RunLinearFracLengthSweep<float, uint32_t>(test_vas, ALM_GUARD_PATTERN_F32);
+}
+
+#if defined(__AVX512__)
+/*
+ * The masked tail divide must not raise FE_DIVBYZERO or FE_INVALID from lanes
+ * past 'length'. With shiftb == 0 such a lane would compute shifta / 0, or
+ * 0 / 0 when shifta == 0. The scales are finite and every live lane raises at
+ * most FE_INEXACT, so either flag after the call comes from a masked-off lane.
+ *
+ * Columns: scalea, shifta, scaleb, shiftb, a[i], b[i].
+ */
+static const double kExceptParamsD[][6] = {
+  { 2.0,  3.0,  4.0,  0.0,  1.5,  2.5 },   /* shifta / 0 */
+  { 2.0,  0.0,  4.0,  0.0,  1.5,  2.5 },   /* 0 / 0      */
+};
+
+static const float kExceptParamsF[][6] = {
+  { 2.0f, 3.0f, 4.0f, 0.0f, 1.5f, 2.5f },
+  { 2.0f, 0.0f, 4.0f, 0.0f, 1.5f, 2.5f },
+};
+
+static const int kExceptNumParams = 2;
+static const int kExceptFlags = FE_INVALID | FE_DIVBYZERO;
+
+template <typename T>
+static void RunLinearFracTailExceptions(int (*test_func)(test_data *, int),
+                                        const T (*params)[6])
+{
+  std::vector<T> a(kSweepMaxLen), b(kSweepMaxLen), out(kSweepMaxLen);
+
+  for (int p = 0; p < kExceptNumParams; p++) {
+    T scalea = params[p][0];
+    T shifta = params[p][1];
+    T scaleb = params[p][2];
+    T shiftb = params[p][3];
+
+    /* flags raised by one live lane, evaluated the way the wrappers do */
+    volatile T va = params[p][4], vb = params[p][5];
+    volatile T vsa = scalea, vta = shifta, vsb = scaleb, vtb = shiftb;
+    feclearexcept(FE_ALL_EXCEPT);
+    volatile T num = SweepFma((T)vsa, (T)va, (T)vta);
+    if (!(scaleb == (T)0 && shiftb == (T)1)) {
+      volatile T den = SweepFma((T)vsb, (T)vb, (T)vtb);
+      volatile T q = num / den;
+      (void)q;
+    }
+    int live_flags = fetestexcept(FE_ALL_EXCEPT) & kExceptFlags;
+    ASSERT_EQ(live_flags, 0) << "params " << p << " raise flags on a live lane";
+
+    for (int i = 0; i < kSweepMaxLen; i++) {
+      a[i] = params[p][4];
+      b[i] = params[p][5];
+    }
+
+    for (int l = 0; l < kSweepNumLens; l++) {
+      const int n = kSweepLens[l];
+      test_data data;
+      data.ip  = (void *)&a[0];
+      data.ip1 = (void *)&b[0];
+      data.ip2 = (void *)&scalea;
+      data.ip3 = (void *)&shifta;
+      data.ip4 = (void *)&scaleb;
+      data.ip5 = (void *)&shiftb;
+      data.op  = (void *)&out[0];
+
+      feclearexcept(FE_ALL_EXCEPT);
+      test_func(&data, n);
+      int raised = fetestexcept(FE_ALL_EXCEPT) & kExceptFlags;
+      if (raised != 0)
+        PrintConfExpections(raised, 0);
+      EXPECT_EQ(raised, 0) << "masked-off lanes raised FE_DIVBYZERO/FE_INVALID at length "
+                           << n << ", params " << p;
+    }
+  }
+}
+
+TEST(LinearFracTailExceptions, CONFORMANCE_VECTOR_ARRAY_DOUBLES_TAIL_EXCEPTIONS) {
+  RunLinearFracTailExceptions<double>(test_vad, kExceptParamsD);
+}
+
+TEST(LinearFracTailExceptions, CONFORMANCE_VECTOR_ARRAY_FLOATS_TAIL_EXCEPTIONS) {
+  RunLinearFracTailExceptions<float>(test_vas, kExceptParamsF);
+}
+#endif
+#endif
+
+/*****************************************************************************/
 /***                            INSTANTIATE_TEST_SUITE_P                   ***/
 /*****************************************************************************/
 INSTANTIATE_TEST_SUITE_P(SpecTests, SpecTestFixtureLinearFracFloatArray,

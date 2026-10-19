@@ -69,6 +69,10 @@
     X(SCAL_SP, ALM_IFACE_SP, ROW)                                 \
     X(SCAL_DP, ALM_IFACE_DP, ROW)
 
+#define ALM_IFACE_ARRAY_SLOTS(X)                                  \
+    X(VECT_SP_ARR, ALM_IFACE_CAT(vrsa_, ALM_IFACE_SP), ROW)       \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_, ALM_IFACE_DP), ROW)
+
 #include "iface_manifest.h"
 
 #define ALM_IFACE_PICK_(fn) ALM_IFACE_CAT(ALM_IFACE_SLOTS_, fn)

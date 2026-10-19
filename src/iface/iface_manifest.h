@@ -35,6 +35,8 @@
  *
  * ALM_IFACE_SCALAR_SLOTS : only scalar variants exist for d and f.
  *
+ * ALM_IFACE_ARRAY_SLOTS : only array variants exist for d and f.
+ *
  * For exceptions that don't fit any preset, define ALM_IFACE_SLOTS_<name> as its own list.
  *
  * Keep the names in sync with ALM_IFACE_FUNCS in src/iface/CMakeLists.txt
@@ -44,10 +46,12 @@
 #define __ALM_IFACE_MANIFEST_H__
 
 #define ALM_IFACE_SLOTS_acosh    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_add      ALM_IFACE_ARRAY_SLOTS
 #define ALM_IFACE_SLOTS_asinh    ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_atanh    ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_ceil     ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_copysign ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_div      ALM_IFACE_ARRAY_SLOTS
 #define ALM_IFACE_SLOTS_exp      ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_floor    ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_fmod     ALM_IFACE_SCALAR_SLOTS
@@ -57,8 +61,10 @@
 #define ALM_IFACE_SLOTS_llround  ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_logb     ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_lround   ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_mul      ALM_IFACE_ARRAY_SLOTS
 #define ALM_IFACE_SLOTS_remainder ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_sinh     ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_sub      ALM_IFACE_ARRAY_SLOTS
 #define ALM_IFACE_SLOTS_trunc    ALM_IFACE_SCALAR_SLOTS
 
 #endif /* __ALM_IFACE_MANIFEST_H__ */

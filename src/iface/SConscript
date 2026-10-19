@@ -35,9 +35,9 @@ else:
 
 # Keep in sync with ALM_IFACE_FUNCS in src/iface/CMakeLists.txt
 # and the entries in iface_manifest.h.
-IFACE_FUNCS = ['acosh', 'asinh', 'atanh', 'ceil', 'copysign', 'exp',
-               'floor', 'fmod', 'hypot', 'ilogb', 'ldexp', 'llround', 'logb',
-               'lround', 'remainder', 'sinh', 'trunc']
+IFACE_FUNCS = ['acosh', 'add', 'asinh', 'atanh', 'ceil', 'copysign', 'div',
+               'exp', 'floor', 'fmod', 'hypot', 'ilogb', 'ldexp', 'llround',
+               'logb', 'lround', 'mul', 'remainder', 'sinh', 'sub', 'trunc']
 
 objs = []
 for fn in IFACE_FUNCS:

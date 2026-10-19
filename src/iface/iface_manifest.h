@@ -29,9 +29,11 @@
  * Slot list for each function. iface_template.c is compiled with
  * -DALM_FUNC=<name> and uses ALM_IFACE_SLOTS_<name>.
  *
- * Presets: 
+ * Presets:
  * ALM_IFACE_ALL_SLOTS : all scalar, vector, array variants exist for d and f.
  * vrs16 and vrd8 use the Zen4 symbol on DEFAULT, ZEN, ZEN2, and ZEN3 uarch.
+ *
+ * ALM_IFACE_SCALAR_SLOTS : only scalar variants exist for d and f.
  *
  * For exceptions that don't fit any preset, define ALM_IFACE_SLOTS_<name> as its own list.
  *
@@ -41,6 +43,22 @@
 #ifndef __ALM_IFACE_MANIFEST_H__
 #define __ALM_IFACE_MANIFEST_H__
 
-#define ALM_IFACE_SLOTS_exp ALM_IFACE_ALL_SLOTS
+#define ALM_IFACE_SLOTS_acosh    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_asinh    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_atanh    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_ceil     ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_copysign ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_exp      ALM_IFACE_ALL_SLOTS
+#define ALM_IFACE_SLOTS_floor    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_fmod     ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_hypot    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_ilogb    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_ldexp    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_llround  ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_logb     ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_lround   ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_remainder ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_sinh     ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_trunc    ALM_IFACE_SCALAR_SLOTS
 
 #endif /* __ALM_IFACE_MANIFEST_H__ */

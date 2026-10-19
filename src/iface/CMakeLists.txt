@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2024, Advanced Micro Devices. All rights reserved.
+# Copyright (C) 2024-2026, Advanced Micro Devices. All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions are met:
@@ -25,16 +25,31 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 
+# iface_template.c is compiled once per function with -DALM_FUNC=<name>.
+# Keep in sync with iface_manifest.h.
+set(ALM_IFACE_FUNCS exp)
+
+function(alm_iface_setup tgt)
+    target_include_directories(${tgt}
+                               PUBLIC  ${${PROJECT_PREFIX}_COMMON_INCLUDES}
+                                       ${${PROJECT_PREFIX}_SDK_INCLUDES}
+                               PRIVATE ${${PROJECT_PREFIX}_PRIVATE_INCLUDES}
+                                       ${INCLUDE_PATHS})
+    target_compile_options(${tgt} PRIVATE ${LIBMCFLAGS})
+endfunction()
+
+foreach(fn IN LISTS ALM_IFACE_FUNCS)
+    add_library(iface_${fn} OBJECT iface_template.c)
+    target_compile_definitions(iface_${fn} PRIVATE ALM_FUNC=${fn})
+    alm_iface_setup(iface_${fn})
+    list(APPEND libmobj $<TARGET_OBJECTS:iface_${fn}>)
+endforeach()
+
+# Remove once all iface/*.c files are converted to templates.
 file(GLOB IFACE_SRC RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "*.c")
+list(REMOVE_ITEM IFACE_SRC iface_template.c)
 
 add_library(iface OBJECT ${IFACE_SRC})
-target_include_directories(iface
-                           PUBLIC  ${${PROJECT_PREFIX}_COMMON_INCLUDES}
-                                   ${${PROJECT_PREFIX}_SDK_INCLUDES}
-                           PRIVATE ${${PROJECT_PREFIX}_PRIVATE_INCLUDES}
-                                   ${INCLUDE_PATHS})
-target_compile_options(iface PRIVATE ${LIBMCFLAGS})
-
-#add iface object library to libmobj
+alm_iface_setup(iface)
 list(APPEND libmobj $<TARGET_OBJECTS:iface>)
 set(libmobj ${libmobj} PARENT_SCOPE)

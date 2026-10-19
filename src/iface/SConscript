@@ -25,7 +25,7 @@
 
 # Inherit global environment
 Import('env')
-from os.path import join as joinpath
+from os.path import basename, join as joinpath
 
 e = env.Clone()
 if e['HOST_OS'] != 'win32':
@@ -33,11 +33,19 @@ if e['HOST_OS'] != 'win32':
 else:
     e.Append(CCFLAGS=['-O3'])
 
-experiment_src=[]
+# Keep in sync with ALM_IFACE_FUNCS in src/iface/CMakeLists.txt
+# and the entries in iface_manifest.h.
+IFACE_FUNCS = ['exp']
 
-source = Glob('*.c', exclude=experiment_src)
-#source = Glob('*.c')
+objs = []
+for fn in IFACE_FUNCS:
+    tpl = e.Clone()
+    tpl.Append(CPPDEFINES={'ALM_FUNC': fn})
+    objs.extend(tpl.StaticObject(target=fn, source='iface_template.c'))
 
-objs = e.StaticObject(source)
+# Remove once all iface/*.c files are converted to templates.
+hand = [src for src in Glob('*.c')
+        if basename(str(src)) != 'iface_template.c']
+objs.extend(e.StaticObject(hand))
 
 Return('objs')

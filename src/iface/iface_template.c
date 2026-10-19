@@ -1,0 +1,155 @@
+/*
+ * Copyright (C) 2026 Advanced Micro Devices, Inc. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without modification,
+ * are permitted provided that the following conditions are met:
+ * 1. Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ * 3. Neither the name of the copyright holder nor the names of its contributors
+ *    may be used to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ * IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+ * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA,
+ * OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ *
+ */
+
+/*
+ * Compiled once per function with -DALM_FUNC=<name>. The manifest entry
+ * ALM_IFACE_SLOTS_<name> supplies that function's slots.
+ */
+
+#include <libm_macros.h>
+#include <libm/amd_funcs_internal.h>
+#include <libm/iface.h>
+#include <libm/entry_pt.h>
+#include <libm/arch/all.h>
+
+#ifndef ALM_FUNC
+#  error "Compile with -DALM_FUNC=<name>."
+#endif
+
+#define ALM_IFACE_CAT_(a, b) a##b
+#define ALM_IFACE_CAT(a, b)  ALM_IFACE_CAT_(a, b)
+
+#define ALM_IFACE_NAME ALM_FUNC
+
+/* Double stem is the function name. Float stem is that name with f appended. */
+#define ALM_IFACE_DP ALM_IFACE_NAME
+#define ALM_IFACE_SP ALM_IFACE_CAT(ALM_IFACE_NAME, f)
+
+/* Slot policies:
+*   ROW    this row's arch symbol
+*   WIDE   Zen4 symbol on DEFAULT/ZEN/ZEN2/ZEN3, else this row
+*/
+#define ALM_IFACE_ALL_SLOTS(X)                                    \
+    X(SCAL_SP,     ALM_IFACE_SP,                         ROW)     \
+    X(SCAL_DP,     ALM_IFACE_DP,                         ROW)     \
+    X(VECT_SP_4,   ALM_IFACE_CAT(vrs4_,  ALM_IFACE_SP),  ROW)     \
+    X(VECT_SP_8,   ALM_IFACE_CAT(vrs8_,  ALM_IFACE_SP),  ROW)     \
+    X(VECT_SP_16,  ALM_IFACE_CAT(vrs16_, ALM_IFACE_SP),  WIDE)    \
+    X(VECT_DP_2,   ALM_IFACE_CAT(vrd2_,  ALM_IFACE_DP),  ROW)     \
+    X(VECT_DP_4,   ALM_IFACE_CAT(vrd4_,  ALM_IFACE_DP),  ROW)     \
+    X(VECT_DP_8,   ALM_IFACE_CAT(vrd8_,  ALM_IFACE_DP),  WIDE)    \
+    X(VECT_SP_ARR, ALM_IFACE_CAT(vrsa_,  ALM_IFACE_SP),  ROW)     \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_,  ALM_IFACE_DP),  ROW)
+
+#include "iface_manifest.h"
+
+#define ALM_IFACE_PICK_(fn) ALM_IFACE_CAT(ALM_IFACE_SLOTS_, fn)
+#define ALM_IFACE_SLOTS(X)  ALM_IFACE_PICK_(ALM_FUNC)(X)
+
+#define ALM_IFACE_PROTO(fn)  LIBM_IFACE_PROTO(fn)
+#define ALM_IFACE_EP(fn)     G_ENTRY_PT_PTR(fn)
+
+#define ALM_IFACE_POL_ROW(ARCH, WIDE, SLOT, SYM) \
+    [ALM_FUNC_##SLOT] = &ALM_PROTO_ARCH_##ARCH(SYM),
+
+#define ALM_IFACE_POL_WIDE(ARCH, WIDE, SLOT, SYM) \
+    [ALM_FUNC_##SLOT] = &ALM_PROTO_ARCH_##WIDE(SYM),
+
+/* ARCH is this row's arch token. WIDE is the Zen4 token on older rows. 
+* For a new uarch, create macro below and add it to alm_arch_funcs.funcs list.
+*/
+#define ALM_IFACE_ADAPT_DEFAULT(SLOT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(AVX2, ZN4, SLOT, SYM)
+#define ALM_IFACE_ADAPT_AVX512(SLOT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(AVX512, AVX512, SLOT, SYM)
+#define ALM_IFACE_ADAPT_ZEN(SLOT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN, ZN4, SLOT, SYM)
+#define ALM_IFACE_ADAPT_ZEN2(SLOT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN2, ZN4, SLOT, SYM)
+#define ALM_IFACE_ADAPT_ZEN3(SLOT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN3, ZN4, SLOT, SYM)
+#define ALM_IFACE_ADAPT_ZEN4(SLOT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN4, ZN4, SLOT, SYM)
+#define ALM_IFACE_ADAPT_ZEN5(SLOT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN5, ZN5, SLOT, SYM)
+#define ALM_IFACE_ADAPT_ZEN6(SLOT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN6, ZN6, SLOT, SYM)
+
+#define ALM_IFACE_UARCH(VER, ADAPT) \
+    [ALM_UARCH_VER_##VER] = { ALM_IFACE_SLOTS(ADAPT) },
+
+static const struct alm_arch_funcs ALM_IFACE_CAT(__arch_funcs_, ALM_IFACE_NAME) = {
+    .def_arch = ALM_UARCH_VER_DEFAULT,
+    .funcs = {
+        ALM_IFACE_UARCH(DEFAULT, ALM_IFACE_ADAPT_DEFAULT)
+        ALM_IFACE_UARCH(AVX512,  ALM_IFACE_ADAPT_AVX512)
+        ALM_IFACE_UARCH(ZEN,     ALM_IFACE_ADAPT_ZEN)
+        ALM_IFACE_UARCH(ZEN2,    ALM_IFACE_ADAPT_ZEN2)
+        ALM_IFACE_UARCH(ZEN3,    ALM_IFACE_ADAPT_ZEN3)
+        ALM_IFACE_UARCH(ZEN4,    ALM_IFACE_ADAPT_ZEN4)
+        ALM_IFACE_UARCH(ZEN5,    ALM_IFACE_ADAPT_ZEN5)
+        ALM_IFACE_UARCH(ZEN6,    ALM_IFACE_ADAPT_ZEN6)
+    },
+};
+
+#define ALM_IFACE_EP_SLOT(SLOT, SYM, POLICY) \
+    [ALM_FUNC_##SLOT] = &ALM_IFACE_EP(SYM),
+
+void
+ALM_IFACE_PROTO(ALM_IFACE_NAME)(void *arg)
+{
+    alm_ep_wrapper_t ALM_IFACE_CAT(g_entry_, ALM_IFACE_NAME) = {
+       .g_ep = {
+        ALM_IFACE_SLOTS(ALM_IFACE_EP_SLOT)
+        },
+    };
+
+    alm_iface_fixup(&ALM_IFACE_CAT(g_entry_, ALM_IFACE_NAME),
+                    &ALM_IFACE_CAT(__arch_funcs_, ALM_IFACE_NAME));
+}
+
+#undef ALM_IFACE_EP_SLOT
+#undef ALM_IFACE_UARCH
+#undef ALM_IFACE_ADAPT_DEFAULT
+#undef ALM_IFACE_ADAPT_AVX512
+#undef ALM_IFACE_ADAPT_ZEN
+#undef ALM_IFACE_ADAPT_ZEN2
+#undef ALM_IFACE_ADAPT_ZEN3
+#undef ALM_IFACE_ADAPT_ZEN4
+#undef ALM_IFACE_ADAPT_ZEN5
+#undef ALM_IFACE_ADAPT_ZEN6
+#undef ALM_IFACE_POL_WIDE
+#undef ALM_IFACE_POL_ROW
+#undef ALM_IFACE_EP
+#undef ALM_IFACE_PROTO
+#undef ALM_IFACE_SLOTS
+#undef ALM_IFACE_PICK_
+#undef ALM_IFACE_NAME
+#undef ALM_IFACE_SP
+#undef ALM_IFACE_DP
+#undef ALM_IFACE_CAT
+#undef ALM_IFACE_CAT_

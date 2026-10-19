@@ -35,12 +35,15 @@ else:
 
 # Keep in sync with ALM_IFACE_FUNCS in src/iface/CMakeLists.txt
 # and the entries in iface_manifest.h.
-IFACE_FUNCS = ['acos', 'acosh', 'add', 'asin', 'asinh', 'atan', 'atanh',
-               'ceil', 'copysign', 'cos', 'cosh', 'div', 'erf', 'erfc', 'exp',
-               'exp10', 'exp2', 'fabs', 'floor', 'fmod', 'hypot', 'ilogb',
-               'ldexp', 'llround', 'log', 'log2', 'logb', 'lround', 'mul',
-               'pow', 'remainder', 'round', 'sin', 'sincos', 'sinh', 'sub',
-               'tanh', 'trunc']
+IFACE_FUNCS = ['acos', 'acosh', 'add', 'addi', 'asin', 'asinh', 'atan',
+               'atanh', 'cdfnorm', 'cdfnorminv', 'ceil', 'cexp', 'clog',
+               'copysign', 'cos', 'cosh', 'cpow', 'div', 'divi', 'erf',
+               'erfc', 'erfcinv', 'erfinv', 'exp', 'exp10', 'exp2', 'fabs',
+               'floor', 'fmax', 'fmaxi', 'fmin', 'fmini', 'fmod', 'hypot',
+               'ilogb', 'ldexp', 'linearfrac', 'llround', 'log', 'log2',
+               'logb', 'lround', 'mul', 'muli', 'pow', 'powx', 'remainder',
+               'round', 'sin', 'sincos', 'sinh', 'sub', 'subi', 'tanh',
+               'trunc']
 
 objs = []
 for fn in IFACE_FUNCS:

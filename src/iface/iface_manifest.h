@@ -48,39 +48,118 @@
 #define ALM_IFACE_SLOTS_acos     ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_acosh    ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_add      ALM_IFACE_ARRAY_SLOTS
+#define ALM_IFACE_SLOTS_addi(X)                                   \
+    X(VECT_SP_ARR, vrsa_addfi, ROW)                               \
+    X(VECT_DP_ARR, vrda_addi,  ROW) // Naming convention <func>fi (not <func>if).
 #define ALM_IFACE_SLOTS_asin     ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_asinh    ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_atan     ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_atanh    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_cdfnorm(X)                                \
+    X(SCAL_DP,     ALM_IFACE_DP,                       ROW)       \
+    X(VECT_DP_2,   ALM_IFACE_CAT(vrd2_, ALM_IFACE_DP), ROW)       \
+    X(VECT_DP_4,   ALM_IFACE_CAT(vrd4_, ALM_IFACE_DP), ROW)       \
+    X(VECT_DP_8,   ALM_IFACE_CAT(vrd8_, ALM_IFACE_DP), WIDE)      \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_, ALM_IFACE_DP), ROW) // Double only. No float slots.
+#define ALM_IFACE_SLOTS_cdfnorminv(X)                             \
+    X(SCAL_DP,     ALM_IFACE_DP,                       ROW)       \
+    X(VECT_DP_2,   ALM_IFACE_CAT(vrd2_, ALM_IFACE_DP), ROW)       \
+    X(VECT_DP_4,   ALM_IFACE_CAT(vrd4_, ALM_IFACE_DP), ROW)       \
+    X(VECT_DP_8,   ALM_IFACE_CAT(vrd8_, ALM_IFACE_DP), WIDE)      \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_, ALM_IFACE_DP), ROW) // Double only. No float slots.
 #define ALM_IFACE_SLOTS_ceil     ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_cexp(X)                                   \
+    X(SCAL_SP_CMPLX, ALM_IFACE_SP, ROW)                           \
+    X(SCAL_DP_CMPLX, ALM_IFACE_DP, ROW) // Complex scalar slots.
+#define ALM_IFACE_SLOTS_clog(X)                                   \
+    X(SCAL_SP_CMPLX, ALM_IFACE_SP, ROW)                           \
+    X(SCAL_DP_CMPLX, ALM_IFACE_DP, ROW) // Complex scalar slots.
 #define ALM_IFACE_SLOTS_copysign ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_cos      ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_cosh     ALM_IFACE_ALL_SLOTS
+#define ALM_IFACE_SLOTS_cpow(X)                                   \
+    X(SCAL_SP_CMPLX, ALM_IFACE_SP, ROW)                           \
+    X(SCAL_DP_CMPLX, ALM_IFACE_DP, ROW) // Complex scalar slots.
 #define ALM_IFACE_SLOTS_div      ALM_IFACE_ARRAY_SLOTS
+#define ALM_IFACE_SLOTS_divi(X)                                   \
+    X(VECT_SP_ARR, vrsa_divfi, ROW)                               \
+    X(VECT_DP_ARR, vrda_divi,  ROW) // Naming convention <func>fi (not <func>if).
 #define ALM_IFACE_SLOTS_erf      ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_erfc     ALM_IFACE_ALL_SLOTS
+#define ALM_IFACE_SLOTS_erfcinv(X)                                \
+    X(SCAL_DP,     ALM_IFACE_DP,                       ROW)       \
+    X(VECT_DP_2,   ALM_IFACE_CAT(vrd2_, ALM_IFACE_DP), ROW)       \
+    X(VECT_DP_4,   ALM_IFACE_CAT(vrd4_, ALM_IFACE_DP), ROW)       \
+    X(VECT_DP_8,   ALM_IFACE_CAT(vrd8_, ALM_IFACE_DP), WIDE)      \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_, ALM_IFACE_DP), ROW) // Double only. No float slots.
+#define ALM_IFACE_SLOTS_erfinv(X)                                 \
+    X(SCAL_DP,     ALM_IFACE_DP,                       ROW)       \
+    X(VECT_DP_2,   ALM_IFACE_CAT(vrd2_, ALM_IFACE_DP), ROW)       \
+    X(VECT_DP_4,   ALM_IFACE_CAT(vrd4_, ALM_IFACE_DP), ROW)       \
+    X(VECT_DP_8,   ALM_IFACE_CAT(vrd8_, ALM_IFACE_DP), WIDE)      \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_, ALM_IFACE_DP), ROW) // Double only. No float slots.
 #define ALM_IFACE_SLOTS_exp      ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_exp10    ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_exp2     ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_fabs     ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_floor    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_fmax(X)                                   \
+    X(SCAL_SP,     ALM_IFACE_SP,                       ROW)       \
+    X(SCAL_DP,     ALM_IFACE_DP,                       ROW)       \
+    X(VECT_SP_ARR, ALM_IFACE_CAT(vrsa_, ALM_IFACE_SP), ROW)       \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_, ALM_IFACE_DP), ROW) // Scalar and array only.
+#define ALM_IFACE_SLOTS_fmaxi(X)                                  \
+    X(VECT_SP_ARR, vrsa_fmaxfi, ROW)                              \
+    X(VECT_DP_ARR, vrda_fmaxi,  ROW) // Naming convention <func>fi (not <func>if).
+#define ALM_IFACE_SLOTS_fmin(X)                                   \
+    X(SCAL_SP,     ALM_IFACE_SP,                       ROW)       \
+    X(SCAL_DP,     ALM_IFACE_DP,                       ROW)       \
+    X(VECT_SP_ARR, ALM_IFACE_CAT(vrsa_, ALM_IFACE_SP), ROW)       \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_, ALM_IFACE_DP), ROW) // Scalar and array only.
+#define ALM_IFACE_SLOTS_fmini(X)                                  \
+    X(VECT_SP_ARR, vrsa_fminfi, ROW)                              \
+    X(VECT_DP_ARR, vrda_fmini,  ROW) // Naming convention <func>fi (not <func>if).
 #define ALM_IFACE_SLOTS_fmod     ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_hypot    ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_ilogb    ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_ldexp    ALM_IFACE_SCALAR_SLOTS
+#define ALM_IFACE_SLOTS_linearfrac(X)                             \
+    X(VECT_SP_4,   ALM_IFACE_CAT(vrs4_,  ALM_IFACE_SP), ROW)      \
+    X(VECT_SP_8,   ALM_IFACE_CAT(vrs8_,  ALM_IFACE_SP), ROW)      \
+    X(VECT_SP_16,  ALM_IFACE_CAT(vrs16_, ALM_IFACE_SP), WIDE)     \
+    X(VECT_DP_2,   ALM_IFACE_CAT(vrd2_,  ALM_IFACE_DP), ROW)      \
+    X(VECT_DP_4,   ALM_IFACE_CAT(vrd4_,  ALM_IFACE_DP), ROW)      \
+    X(VECT_DP_8,   ALM_IFACE_CAT(vrd8_,  ALM_IFACE_DP), WIDE)     \
+    X(VECT_SP_ARR, ALM_IFACE_CAT(vrsa_,  ALM_IFACE_SP), ROW)      \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_,  ALM_IFACE_DP), ROW) // No scalar slots.
 #define ALM_IFACE_SLOTS_llround  ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_log      ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_log2     ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_logb     ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_lround   ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_mul      ALM_IFACE_ARRAY_SLOTS
+#define ALM_IFACE_SLOTS_muli(X)                                   \
+    X(VECT_SP_ARR, vrsa_mulfi, ROW)                               \
+    X(VECT_DP_ARR, vrda_muli,  ROW) // Naming convention <func>fi (not <func>if).
 #define ALM_IFACE_SLOTS_pow      ALM_IFACE_ALL_SLOTS
+#define ALM_IFACE_SLOTS_powx(X)                                   \
+    X(VECT_SP_4,   ALM_IFACE_CAT(vrs4_,  ALM_IFACE_SP), ROW)      \
+    X(VECT_SP_8,   ALM_IFACE_CAT(vrs8_,  ALM_IFACE_SP), ROW)      \
+    X(VECT_SP_16,  ALM_IFACE_CAT(vrs16_, ALM_IFACE_SP), WIDE)     \
+    X(VECT_DP_2,   ALM_IFACE_CAT(vrd2_,  ALM_IFACE_DP), ROW)      \
+    X(VECT_DP_4,   ALM_IFACE_CAT(vrd4_,  ALM_IFACE_DP), ROW)      \
+    X(VECT_DP_8,   ALM_IFACE_CAT(vrd8_,  ALM_IFACE_DP), WIDE)     \
+    X(VECT_SP_ARR, ALM_IFACE_CAT(vrsa_,  ALM_IFACE_SP), ROW)      \
+    X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_,  ALM_IFACE_DP), ROW) // No scalar slots.
 #define ALM_IFACE_SLOTS_remainder ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_round    ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_sin      ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_sincos   ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_sinh     ALM_IFACE_SCALAR_SLOTS
 #define ALM_IFACE_SLOTS_sub      ALM_IFACE_ARRAY_SLOTS
+#define ALM_IFACE_SLOTS_subi(X)                                   \
+    X(VECT_SP_ARR, vrsa_subfi, ROW)                               \
+    X(VECT_DP_ARR, vrda_subi,  ROW) // Naming convention <func>fi (not <func>if).
 #define ALM_IFACE_SLOTS_tanh     ALM_IFACE_ALL_SLOTS
 #define ALM_IFACE_SLOTS_trunc    ALM_IFACE_SCALAR_SLOTS
 

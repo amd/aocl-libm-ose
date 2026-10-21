@@ -52,6 +52,9 @@
 /* Variant policies:
 *   ROW    this uarch's arch symbol
 *   WIDE   Zen4 symbol on DEFAULT, ZEN, ZEN2, and ZEN3, else this uarch
+*
+* Exception cases:
+*   REF    amd_ref symbol. Ignores the uarch token.
 */
 #define ALM_IFACE(VARIANTS, UARCHS) (VARIANTS, UARCHS)
 
@@ -70,6 +73,10 @@
 #define ALM_IFACE_VARIANTS_SCALAR(X)                              \
     X(SCAL_SP, ALM_IFACE_SP, ROW)                                 \
     X(SCAL_DP, ALM_IFACE_DP, ROW)
+
+#define ALM_IFACE_VARIANTS_SCALAR_REF(X)                          \
+    X(SCAL_SP, ALM_IFACE_SP, REF)                                 \
+    X(SCAL_DP, ALM_IFACE_DP, REF)
 
 #define ALM_IFACE_VARIANTS_ARRAY(X)                               \
     X(VECT_SP_ARR, ALM_IFACE_CAT(vrsa_, ALM_IFACE_SP), ROW)       \
@@ -93,6 +100,9 @@
 
 #define ALM_IFACE_POL_WIDE(ARCH, WIDE, VARIANT, SYM) \
     [ALM_FUNC_##VARIANT] = &ALM_PROTO_ARCH_##WIDE(SYM),
+
+#define ALM_IFACE_POL_REF(ARCH, WIDE, VARIANT, SYM) \
+    [ALM_FUNC_##VARIANT] = &ALM_PROTO_REF(SYM),
 
 /* ARCH is this uarch's arch token. WIDE is the Zen4 token on older uarchs.
  * For a new uarch, create the adapter below and add it to ALM_IFACE_UARCHS_ALL.
@@ -127,6 +137,9 @@
     X(ZEN5,    ALM_IFACE_ADAPT_ZEN5)    \
     X(ZEN6,    ALM_IFACE_ADAPT_ZEN6)
 
+#define ALM_IFACE_UARCHS_DEFAULT(X) \
+    X(DEFAULT, ALM_IFACE_ADAPT_DEFAULT)
+
 static const struct alm_arch_funcs ALM_IFACE_CAT(__arch_funcs_, ALM_IFACE_NAME) = {
     .def_arch = ALM_UARCH_VER_DEFAULT,
     .funcs = {
@@ -153,6 +166,7 @@ ALM_IFACE_PROTO(ALM_IFACE_NAME)(void *arg)
 }
 
 #undef ALM_IFACE_EP_VARIANT
+#undef ALM_IFACE_UARCHS_DEFAULT
 #undef ALM_IFACE_UARCHS_ALL
 #undef ALM_IFACE_UARCH
 #undef ALM_IFACE_GET_UARCHS_I
@@ -168,11 +182,13 @@ ALM_IFACE_PROTO(ALM_IFACE_NAME)(void *arg)
 #undef ALM_IFACE_ADAPT_ZEN4
 #undef ALM_IFACE_ADAPT_ZEN5
 #undef ALM_IFACE_ADAPT_ZEN6
+#undef ALM_IFACE_POL_REF
 #undef ALM_IFACE_POL_WIDE
 #undef ALM_IFACE_POL_ROW
 #undef ALM_IFACE_EP
 #undef ALM_IFACE_PROTO
 #undef ALM_IFACE_VARIANTS_ARRAY
+#undef ALM_IFACE_VARIANTS_SCALAR_REF
 #undef ALM_IFACE_VARIANTS_SCALAR
 #undef ALM_IFACE_VARIANTS_ALL
 #undef ALM_IFACE

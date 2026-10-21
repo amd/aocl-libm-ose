@@ -27,7 +27,7 @@
 
 # iface_template.c is compiled once per function with -DALM_FUNC=<name>.
 # Keep in sync with iface_manifest.h.
-set(ALM_IFACE_FUNCS acos acosh add addi asin asinh atan atanh cdfnorm cdfnorminv ceil cexp clog copysign cos cosh cpow div divi erf erfc erfcinv erfinv exp exp10 exp2 fabs floor fmax fmaxi fmin fmini fmod hypot ilogb ldexp linearfrac llround log log2 logb lround mul muli pow powx remainder round sin sincos sinh sub subi tanh trunc)
+set(ALM_IFACE_FUNCS acos acosh add addi asin asinh atan atanh cdfnorm cdfnorminv ceil cexp clog copysign cos cosh cospi cpow div divi erf erfc erfcinv erfinv exp exp10 exp2 fabs finite floor fmax fmaxi fmin fmini fmod frexp hypot ilogb ldexp linearfrac llrint llround log log2 logb lrint lround modf mul muli nan nextafter nexttoward pow powx remainder remquo rint round scalbln scalbn sin sincos sinh sinpi sub subi tanh tanpi trunc)
 
 function(alm_iface_setup tgt)
     target_include_directories(${tgt}

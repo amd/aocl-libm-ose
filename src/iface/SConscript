@@ -37,13 +37,15 @@ else:
 # and the entries in iface_manifest.h.
 IFACE_FUNCS = ['acos', 'acosh', 'add', 'addi', 'asin', 'asinh', 'atan',
                'atanh', 'cdfnorm', 'cdfnorminv', 'ceil', 'cexp', 'clog',
-               'copysign', 'cos', 'cosh', 'cpow', 'div', 'divi', 'erf',
-               'erfc', 'erfcinv', 'erfinv', 'exp', 'exp10', 'exp2', 'fabs',
-               'floor', 'fmax', 'fmaxi', 'fmin', 'fmini', 'fmod', 'hypot',
-               'ilogb', 'ldexp', 'linearfrac', 'llround', 'log', 'log2',
-               'logb', 'lround', 'mul', 'muli', 'pow', 'powx', 'remainder',
-               'round', 'sin', 'sincos', 'sinh', 'sub', 'subi', 'tanh',
-               'trunc']
+               'copysign', 'cos', 'cosh', 'cospi', 'cpow', 'div', 'divi',
+               'erf', 'erfc', 'erfcinv', 'erfinv', 'exp', 'exp10', 'exp2',
+               'fabs', 'finite', 'floor', 'fmax', 'fmaxi', 'fmin',
+               'fmini', 'fmod', 'frexp', 'hypot', 'ilogb', 'ldexp',
+               'linearfrac', 'llrint', 'llround', 'log', 'log2', 'logb',
+               'lrint', 'lround', 'modf', 'mul', 'muli', 'nan', 'nextafter',
+               'nexttoward', 'pow', 'powx', 'remainder', 'remquo', 'rint',
+               'round', 'scalbln', 'scalbn', 'sin', 'sincos', 'sinh',
+               'sinpi', 'sub', 'subi', 'tanh', 'tanpi', 'trunc']
 
 objs = []
 for fn in IFACE_FUNCS:

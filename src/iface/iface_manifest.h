@@ -29,15 +29,16 @@
  * Each function is ALM_IFACE_<name> as ALM_IFACE(<variants>, <uarchs>).
  * iface_template.c is compiled with -DALM_FUNC=<name>.
  *
- * | VARIANTS      | UARCHS | Usage                                            |
- * |---------------|--------|--------------------------------------------------|
- * | ALL           | ALL    | all scalar, vector, array variants exist         |
- * |               |        | for d and f. vrs16 and vrd8 use the Zen4 symbol  |
- * |               |        | on DEFAULT, ZEN, ZEN2, and ZEN3 uarch.           |
- * | SCALAR        | ALL    | only scalar variants exist for d and f.          |
- * | ARRAY         | ALL    | only array variants exist for d and f.           |
- * | CUSTOM_<NAME> | ALL    | define ALM_IFACE_VARIANTS_CUSTOM_<NAME> and      |
- * |               |        | pass CUSTOM_<NAME> as the first argument.        |
+ * | VARIANTS      | UARCHS  | Usage                                           |
+ * |---------------|---------|-------------------------------------------------|
+ * | ALL           | ALL     | all scalar, vector, array variants exist        |
+ * |               |         | for d and f. vrs16 and vrd8 use the Zen4 symbol |
+ * |               |         | on DEFAULT, ZEN, ZEN2, and ZEN3 uarch.          |
+ * | SCALAR        | ALL     | only scalar variants exist for d and f.         |
+ * | ARRAY         | ALL     | only array variants exist for d and f.          |
+ * | SCALAR_REF    | DEFAULT | scalar d and f use the reference kernel.        |
+ * | CUSTOM_<NAME> | ALL     | define ALM_IFACE_VARIANTS_CUSTOM_<NAME> and     |
+ * |               |         | pass CUSTOM_<NAME> as the first argument.       |
  *
  * Keep the names in sync with ALM_IFACE_FUNCS in src/iface/CMakeLists.txt
  */
@@ -98,6 +99,8 @@
 
 #define ALM_IFACE_cosh           ALM_IFACE(ALL, ALL)
 
+#define ALM_IFACE_cospi          ALM_IFACE(SCALAR_REF, DEFAULT)
+
 #define ALM_IFACE_VARIANTS_CUSTOM_CPOW(X)          \
     X(SCAL_SP_CMPLX, ALM_IFACE_SP, ROW) \
     X(SCAL_DP_CMPLX, ALM_IFACE_DP, ROW) // Complex scalar slots.
@@ -138,6 +141,8 @@
 
 #define ALM_IFACE_fabs           ALM_IFACE(ALL, ALL)
 
+#define ALM_IFACE_finite         ALM_IFACE(SCALAR_REF, DEFAULT)
+
 #define ALM_IFACE_floor          ALM_IFACE(SCALAR, ALL)
 
 #define ALM_IFACE_VARIANTS_CUSTOM_FMAX(X)                              \
@@ -166,6 +171,8 @@
 
 #define ALM_IFACE_fmod           ALM_IFACE(SCALAR, ALL)
 
+#define ALM_IFACE_frexp          ALM_IFACE(SCALAR_REF, DEFAULT)
+
 #define ALM_IFACE_hypot          ALM_IFACE(SCALAR, ALL)
 
 #define ALM_IFACE_ilogb          ALM_IFACE(SCALAR, ALL)
@@ -183,6 +190,8 @@
     X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_,  ALM_IFACE_DP), ROW) // No scalar slots.
 #define ALM_IFACE_linearfrac     ALM_IFACE(CUSTOM_LINEARFRAC, ALL)
 
+#define ALM_IFACE_llrint         ALM_IFACE(SCALAR_REF, DEFAULT)
+
 #define ALM_IFACE_llround        ALM_IFACE(SCALAR, ALL)
 
 #define ALM_IFACE_log            ALM_IFACE(ALL, ALL)
@@ -191,7 +200,11 @@
 
 #define ALM_IFACE_logb           ALM_IFACE(SCALAR, ALL)
 
+#define ALM_IFACE_lrint          ALM_IFACE(SCALAR_REF, DEFAULT)
+
 #define ALM_IFACE_lround         ALM_IFACE(SCALAR, ALL)
+
+#define ALM_IFACE_modf           ALM_IFACE(SCALAR_REF, DEFAULT)
 
 #define ALM_IFACE_mul            ALM_IFACE(ARRAY, ALL)
 
@@ -199,6 +212,12 @@
     X(VECT_SP_ARR, vrsa_mulfi, ROW) \
     X(VECT_DP_ARR, vrda_muli,  ROW) // Naming convention <func>fi (not <func>if).
 #define ALM_IFACE_muli           ALM_IFACE(CUSTOM_MULI, ALL)
+
+#define ALM_IFACE_nan            ALM_IFACE(SCALAR_REF, DEFAULT)
+
+#define ALM_IFACE_nextafter      ALM_IFACE(SCALAR_REF, DEFAULT)
+
+#define ALM_IFACE_nexttoward     ALM_IFACE(SCALAR_REF, DEFAULT)
 
 #define ALM_IFACE_pow            ALM_IFACE(ALL, ALL)
 
@@ -215,13 +234,23 @@
 
 #define ALM_IFACE_remainder      ALM_IFACE(SCALAR, ALL)
 
+#define ALM_IFACE_remquo         ALM_IFACE(SCALAR_REF, DEFAULT)
+
+#define ALM_IFACE_rint           ALM_IFACE(SCALAR_REF, DEFAULT)
+
 #define ALM_IFACE_round          ALM_IFACE(ALL, ALL)
+
+#define ALM_IFACE_scalbln        ALM_IFACE(SCALAR_REF, DEFAULT)
+
+#define ALM_IFACE_scalbn         ALM_IFACE(SCALAR_REF, DEFAULT)
 
 #define ALM_IFACE_sin            ALM_IFACE(ALL, ALL)
 
 #define ALM_IFACE_sincos         ALM_IFACE(ALL, ALL)
 
 #define ALM_IFACE_sinh           ALM_IFACE(SCALAR, ALL)
+
+#define ALM_IFACE_sinpi          ALM_IFACE(SCALAR_REF, DEFAULT)
 
 #define ALM_IFACE_sub            ALM_IFACE(ARRAY, ALL)
 
@@ -231,6 +260,8 @@
 #define ALM_IFACE_subi           ALM_IFACE(CUSTOM_SUBI, ALL)
 
 #define ALM_IFACE_tanh           ALM_IFACE(ALL, ALL)
+
+#define ALM_IFACE_tanpi          ALM_IFACE(SCALAR_REF, DEFAULT)
 
 #define ALM_IFACE_trunc          ALM_IFACE(SCALAR, ALL)
 

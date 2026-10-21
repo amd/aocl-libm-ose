@@ -38,407 +38,389 @@
 typedef void (*alm_ep_func_t)(void);
 #endif
 
-extern alm_ep_func_t        G_ENTRY_PT_PTR(acos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(acosh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(asin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(asinh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(atan2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(atan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(atanh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cbrt);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(ceil);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(copysign);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cosh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cospi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(exp10);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(exp2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(exp);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(expm1);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fabs);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fdim);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(floor);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fma);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fmax);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fmin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fmod);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(frexp);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(hypot);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(ldexp);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(log10);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(log1p);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(log2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(logb);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(log);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(modf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(nan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(nearbyint);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(nextafter);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(nexttoward);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(pow);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(remainder);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(remquo);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(rint);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(round);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(scalbln);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(scalbn);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sinh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sinpi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sqrt);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(tan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(tanh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(tanpi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(trunc);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(erf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(erfc);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(erfinv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cdfnorm);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(erfcinv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cdfnorminv);
-
 /*
- * Single Precision functions
+ * Generate g_amd_libm_ep_* declarations and initial kernels from this list.
+ * The second column is the ALM_PROTO_* suffix.
  */
-extern alm_ep_func_t        G_ENTRY_PT_PTR(acosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(acoshf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(asinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(asinhf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(atan2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(atanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(atanhf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cbrtf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(ceilf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(copysignf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(coshf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cospif);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(exp10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(exp2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(expf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(expm1f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fabsf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fdimf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(floorf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fmaf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fmaxf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fminf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(fmodf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(frexpf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(hypotf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(ldexpf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(log10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(log1pf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(log2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(logbf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(logf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(modff);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(nanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(nearbyintf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(nextafterf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(nexttowardf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(powf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(remainderf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(remquof);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(rintf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(roundf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(scalblnf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(scalbnf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sinhf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sinpif);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sqrtf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(tanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(tanhf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(tanpif);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(truncf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(erff);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(erfcf);
+#define ALM_ENTRY_PTS(X) \
+    X(acos,                   ARCH_AVX2) \
+    X(acosh,                  ARCH_AVX2) \
+    X(asin,                   ARCH_AVX2) \
+    X(asinh,                  ARCH_AVX2) \
+    X(atan2,                  ARCH_AVX2) \
+    X(atan,                   ARCH_AVX2) \
+    X(atanh,                  ARCH_AVX2) \
+    X(cbrt,                   ARCH_AVX2) \
+    X(ceil,                   ARCH_AVX2) \
+    X(copysign,               ARCH_AVX2) \
+    X(cos,                    ARCH_AVX2) \
+    X(cosh,                   ARCH_AVX2) \
+    X(cospi,                  REF) \
+    X(exp10,                  ARCH_AVX2) \
+    X(exp2,                   ARCH_AVX2) \
+    X(exp,                    ARCH_AVX2) \
+    X(expm1,                  ARCH_AVX2) \
+    X(fabs,                   ARCH_AVX2) \
+    X(fdim,                   OPT) \
+    X(floor,                  ARCH_AVX2) \
+    X(fma,                    FMA3) \
+    X(fmax,                   ARCH_AVX2) \
+    X(fmin,                   ARCH_AVX2) \
+    X(fmod,                   ARCH_AVX2) \
+    X(frexp,                  REF) \
+    X(hypot,                  ARCH_AVX2) \
+    X(ldexp,                  ARCH_AVX2) \
+    X(log10,                  ARCH_AVX2) \
+    X(log1p,                  ARCH_AVX2) \
+    X(log2,                   ARCH_AVX2) \
+    X(logb,                   ARCH_AVX2) \
+    X(log,                    ARCH_AVX2) \
+    X(modf,                   REF) \
+    X(nan,                    REF) \
+    X(nearbyint,              OPT) \
+    X(nextafter,              REF) \
+    X(nexttoward,             REF) \
+    X(pow,                    ARCH_AVX2) \
+    X(remainder,              ARCH_AVX2) \
+    X(remquo,                 REF) \
+    X(rint,                   REF) \
+    X(round,                  ARCH_AVX2) \
+    X(scalbln,                REF) \
+    X(scalbn,                 REF) \
+    X(sin,                    ARCH_AVX2) \
+    X(sinh,                   ARCH_AVX2) \
+    X(sinpi,                  REF) \
+    X(sqrt,                   OPT) \
+    X(tan,                    REF) \
+    X(tanh,                   ARCH_AVX2) \
+    X(tanpi,                  REF) \
+    X(trunc,                  ARCH_AVX2) \
+    X(erf,                    ARCH_AVX2) \
+    X(erfinv,                 ARCH_AVX2) \
+    X(erfc,                   ARCH_AVX2) \
+    X(erfcinv,                ARCH_AVX2) \
+    X(cdfnorm,                ARCH_AVX2) \
+    X(cdfnorminv,             ARCH_AVX2) \
+    /* Single Precision functions */ \
+    X(acosf,                  ARCH_AVX2) \
+    X(acoshf,                 ARCH_AVX2) \
+    X(asinf,                  ARCH_AVX2) \
+    X(asinhf,                 ARCH_AVX2) \
+    X(atan2f,                 REF) \
+    X(atanf,                  ARCH_AVX2) \
+    X(atanhf,                 ARCH_AVX2) \
+    X(cbrtf,                  ARCH_AVX2) \
+    X(ceilf,                  ARCH_AVX2) \
+    X(copysignf,              ARCH_AVX2) \
+    X(cosf,                   ARCH_AVX2) \
+    X(coshf,                  ARCH_AVX2) \
+    X(cospif,                 REF) \
+    X(exp10f,                 ARCH_AVX2) \
+    X(exp2f,                  ARCH_AVX2) \
+    X(expf,                   ARCH_AVX2) \
+    X(expm1f,                 ARCH_AVX2) \
+    X(fabsf,                  ARCH_AVX2) \
+    X(fdimf,                  OPT) \
+    X(floorf,                 ARCH_AVX2) \
+    X(fmaf,                   FMA3) \
+    X(fmaxf,                  ARCH_AVX2) \
+    X(fminf,                  ARCH_AVX2) \
+    X(fmodf,                  ARCH_AVX2) \
+    X(frexpf,                 REF) \
+    X(hypotf,                 ARCH_AVX2) \
+    X(ldexpf,                 ARCH_AVX2) \
+    X(log10f,                 ARCH_AVX2) \
+    X(log1pf,                 ARCH_AVX2) \
+    X(log2f,                  ARCH_AVX2) \
+    X(logbf,                  ARCH_AVX2) \
+    X(logf,                   ARCH_AVX2) \
+    X(modff,                  REF) \
+    X(nanf,                   REF) \
+    X(nearbyintf,             OPT) \
+    X(nextafterf,             REF) \
+    X(nexttowardf,            REF) \
+    X(powf,                   ARCH_AVX2) \
+    X(remainderf,             ARCH_AVX2) \
+    X(remquof,                REF) \
+    X(rintf,                  REF) \
+    X(roundf,                 ARCH_AVX2) \
+    X(scalblnf,               REF) \
+    X(scalbnf,                REF) \
+    X(sinf,                   ARCH_AVX2) \
+    X(sinhf,                  ARCH_AVX2) \
+    X(sinpif,                 REF) \
+    X(sqrtf,                  OPT) \
+    X(tanf,                   ARCH_AVX2) \
+    X(tanhf,                  ARCH_AVX2) \
+    X(tanpif,                 REF) \
+    X(truncf,                 ARCH_AVX2) \
+    X(erff,                   ARCH_AVX2) \
+    X(erfcf,                  ARCH_AVX2) \
+    /* Complex variants */ \
+    X(cexpf,                  ARCH_AVX2) \
+    X(cexp,                   ARCH_AVX2) \
+    X(clogf,                  ARCH_AVX2) \
+    X(clog,                   ARCH_AVX2) \
+    X(cpowf,                  ARCH_AVX2) \
+    X(cpow,                   ARCH_AVX2) \
+    /* Integer variants */ \
+    X(finite,                 REF) \
+    X(finitef,                REF) \
+    X(ilogb,                  ARCH_AVX2) \
+    X(ilogbf,                 ARCH_AVX2) \
+    X(lrint,                  REF) \
+    X(lrintf,                 REF) \
+    X(lround,                 ARCH_AVX2) \
+    X(lroundf,                ARCH_AVX2) \
+    X(llrint,                 REF) \
+    X(llrintf,                REF) \
+    X(llround,                ARCH_AVX2) \
+    X(llroundf,               ARCH_AVX2) \
+    X(vrda_cbrt,              ARCH_AVX2) \
+    X(vrda_cos,               ARCH_AVX2) \
+    X(vrda_exp,               ARCH_AVX2) \
+    X(vrda_exp2,              ARCH_AVX2) \
+    X(vrda_exp10,             ARCH_AVX2) \
+    X(vrda_expm1,             ARCH_AVX2) \
+    X(vrda_log,               ARCH_AVX2) \
+    X(vrda_log10,             ARCH_AVX2) \
+    X(vrda_log1p,             ARCH_AVX2) \
+    X(vrda_log2,              ARCH_AVX2) \
+    X(vrda_sin,               ARCH_AVX2) \
+    X(vrda_pow,               ARCH_AVX2) \
+    X(vrda_fabs,              ARCH_AVX2) \
+    X(vrda_sqrt,              ARCH_AVX2) \
+    X(vrda_linearfrac,        ARCH_AVX2) \
+    X(vrda_sincos,            ARCH_AVX2) \
+    X(vrda_round,             ARCH_AVX2) \
+    X(vrda_add,               ARCH_AVX2) \
+    X(vrda_sub,               ARCH_AVX2) \
+    X(vrda_mul,               ARCH_AVX2) \
+    X(vrda_div,               ARCH_AVX2) \
+    X(vrda_fmax,              ARCH_AVX2) \
+    X(vrda_fmin,              ARCH_AVX2) \
+    X(vrda_addi,              ARCH_AVX2) \
+    X(vrda_subi,              ARCH_AVX2) \
+    X(vrda_muli,              ARCH_AVX2) \
+    X(vrda_divi,              ARCH_AVX2) \
+    X(vrda_fmaxi,             ARCH_AVX2) \
+    X(vrda_fmini,             ARCH_AVX2) \
+    X(vrda_powx,              ARCH_AVX2) \
+    X(vrsa_cosf,              ARCH_AVX2) \
+    X(vrsa_expf,              ARCH_AVX2) \
+    X(vrsa_exp2f,             ARCH_AVX2) \
+    X(vrsa_exp10f,            ARCH_AVX2) \
+    X(vrsa_expm1f,            ARCH_AVX2) \
+    X(vrsa_log1pf,            ARCH_AVX2) \
+    X(vrsa_sinf,              ARCH_AVX2) \
+    X(vrsa_log2f,             ARCH_AVX2) \
+    X(vrsa_cbrtf,             ARCH_AVX2) \
+    X(vrsa_log10f,            ARCH_AVX2) \
+    X(vrsa_logf,              ARCH_AVX2) \
+    X(vrsa_powf,              ARCH_AVX2) \
+    X(vrsa_fabsf,             ARCH_AVX2) \
+    X(vrsa_sqrtf,             ARCH_AVX2) \
+    X(vrsa_linearfracf,       ARCH_AVX2) \
+    X(vrsa_sincosf,           ARCH_AVX2) \
+    X(vrsa_roundf,            ARCH_AVX2) \
+    X(vrsa_addf,              ARCH_AVX2) \
+    X(vrsa_subf,              ARCH_AVX2) \
+    X(vrsa_mulf,              ARCH_AVX2) \
+    X(vrsa_divf,              ARCH_AVX2) \
+    X(vrsa_fmaxf,             ARCH_AVX2) \
+    X(vrsa_fminf,             ARCH_AVX2) \
+    X(vrsa_addfi,             ARCH_AVX2) \
+    X(vrsa_subfi,             ARCH_AVX2) \
+    X(vrsa_mulfi,             ARCH_AVX2) \
+    X(vrsa_divfi,             ARCH_AVX2) \
+    X(vrsa_fmaxfi,            ARCH_AVX2) \
+    X(vrsa_fminfi,            ARCH_AVX2) \
+    X(vrsa_powxf,             ARCH_AVX2) \
+    X(vrsa_acosf,             ARCH_AVX2) \
+    X(vrsa_asinf,             ARCH_AVX2) \
+    X(vrsa_atanf,             ARCH_AVX2) \
+    X(vrsa_coshf,             ARCH_AVX2) \
+    X(vrsa_erff,              ARCH_AVX2) \
+    X(vrsa_tanhf,             ARCH_AVX2) \
+    X(vrsa_tanf,              ARCH_AVX2) \
+    X(vrda_atan,              ARCH_AVX2) \
+    X(vrda_erf,               ARCH_AVX2) \
+    X(vrda_tan,               ARCH_AVX2) \
+    X(vrda_tanh,              ARCH_AVX2) \
+    X(vrda_cosh,              ARCH_AVX2) \
+    X(vrda_erfc,              ARCH_AVX2) \
+    X(vrda_erfinv,            ARCH_AVX2) \
+    X(vrsa_erfcf,             ARCH_AVX2) \
+    X(vrda_cdfnorm,           ARCH_AVX2) \
+    X(vrda_cdfnorminv,        ARCH_AVX2) \
+    X(vrda_erfcinv,           ARCH_AVX2) \
+    X(sincos,                 ARCH_AVX2) \
+    X(sincosf,                ARCH_AVX2) \
+    X(vrs4_acosf,             ARCH_AVX2) \
+    X(vrs4_cosf,              ARCH_AVX2) \
+    X(vrs4_cbrtf,             FMA3) \
+    X(vrs4_expf,              ARCH_AVX2) \
+    X(vrs4_exp2f,             ARCH_AVX2) \
+    X(vrs4_exp10f,            ARCH_AVX2) \
+    X(vrs4_expm1f,            FMA3) \
+    X(vrs4_logf,              ARCH_AVX2) \
+    X(vrs4_log2f,             ARCH_AVX2) \
+    X(vrs4_log10f,            ARCH_AVX2) \
+    X(vrs4_log1pf,            FMA3) \
+    X(vrs4_sinf,              ARCH_AVX2) \
+    X(vrs4_tanf,              ARCH_AVX2) \
+    X(vrs4_coshf,             ARCH_AVX2) \
+    X(vrs4_tanhf,             ARCH_AVX2) \
+    X(vrs4_powf,              ARCH_AVX2) \
+    X(vrs4_powxf,             ARCH_AVX2) \
+    X(vrs4_asinf,             ARCH_AVX2) \
+    X(vrs4_atanf,             ARCH_AVX2) \
+    X(vrs4_erff,              ARCH_AVX2) \
+    X(vrs4_fabsf,             ARCH_AVX2) \
+    X(vrs4_sqrtf,             ARCH_AVX2) \
+    X(vrs4_linearfracf,       ARCH_AVX2) \
+    X(vrs4_sincosf,           ARCH_AVX2) \
+    X(vrs4_erfcf,             ARCH_AVX2) \
+    X(vrs4_roundf,            ARCH_AVX2) \
+    X(vrs8_logf,              ARCH_AVX2) \
+    X(vrs8_log10f,            ARCH_AVX2) \
+    X(vrs8_cbrtf,             ARCH_AVX2) \
+    X(vrs8_expf,              ARCH_AVX2) \
+    X(vrs8_exp2f,             ARCH_AVX2) \
+    X(vrs8_exp10f,            ARCH_AVX2) \
+    X(vrs8_sinf,              ARCH_AVX2) \
+    X(vrs8_tanf,              ARCH_AVX2) \
+    X(vrs8_atanf,             ARCH_AVX2) \
+    X(vrs8_cosf,              ARCH_AVX2) \
+    X(vrs8_acosf,             ARCH_AVX2) \
+    X(vrs8_coshf,             ARCH_AVX2) \
+    X(vrs8_tanhf,             ARCH_AVX2) \
+    X(vrs8_powf,              ARCH_AVX2) \
+    X(vrs8_powxf,             ARCH_AVX2) \
+    X(vrs8_log2f,             ARCH_AVX2) \
+    X(vrs8_asinf,             ARCH_AVX2) \
+    X(vrs8_erff,              ARCH_AVX2) \
+    X(vrs8_fabsf,             ARCH_AVX2) \
+    X(vrs8_sqrtf,             ARCH_AVX2) \
+    X(vrs8_linearfracf,       ARCH_AVX2) \
+    X(vrs8_sincosf,           ARCH_AVX2) \
+    X(vrs8_erfcf,             ARCH_AVX2) \
+    X(vrs8_roundf,            ARCH_AVX2) \
+    X(vrs16_logf,             ARCH_ZN4) \
+    X(vrs16_expf,             ARCH_ZN4) \
+    X(vrs16_erff,             ARCH_ZN4) \
+    X(vrs16_sinf,             ARCH_ZN4) \
+    X(vrs16_asinf,            ARCH_ZN4) \
+    X(vrs16_exp10f,           ARCH_ZN4) \
+    X(vrs16_exp2f,            ARCH_ZN4) \
+    X(vrs16_tanf,             ARCH_ZN4) \
+    X(vrs16_atanf,            ARCH_ZN4) \
+    X(vrs16_cosf,             ARCH_ZN4) \
+    X(vrs16_acosf,            ARCH_ZN4) \
+    X(vrs16_tanhf,            ARCH_ZN4) \
+    X(vrs16_coshf,            ARCH_ZN4) \
+    X(vrs16_powf,             ARCH_ZN4) \
+    X(vrs16_powxf,            ARCH_ZN4) \
+    X(vrs16_log2f,            ARCH_ZN4) \
+    X(vrs16_log10f,           ARCH_ZN4) \
+    X(vrs16_sqrtf,            ARCH_ZN4) \
+    X(vrs16_fabsf,            ARCH_ZN4) \
+    X(vrs16_linearfracf,      ARCH_ZN4) \
+    X(vrs16_sincosf,          ARCH_ZN4) \
+    X(vrs16_erfcf,            ARCH_ZN4) \
+    X(vrs16_roundf,           ARCH_ZN4) \
+    X(vrd2_cbrt,              FMA3) \
+    X(vrd2_cos,               ARCH_AVX2) \
+    X(vrd2_cosh,              ARCH_AVX2) \
+    X(vrd2_exp,               ARCH_AVX2) \
+    X(vrd2_exp2,              ARCH_AVX2) \
+    X(vrd2_exp10,             ARCH_AVX2) \
+    X(vrd2_log,               ARCH_AVX2) \
+    X(vrd2_log2,              ARCH_AVX2) \
+    X(vrd2_log10,             FMA3) \
+    X(vrd2_log1p,             FMA3) \
+    X(vrd2_pow,               ARCH_AVX2) \
+    X(vrd2_powx,              ARCH_AVX2) \
+    X(vrd2_sin,               ARCH_AVX2) \
+    X(vrd2_tan,               ARCH_AVX2) \
+    X(vrd2_tanh,              ARCH_AVX2) \
+    X(vrd2_atan,              ARCH_AVX2) \
+    X(vrd2_atan2,             ARCH_AVX2) \
+    X(vrd2_erf,               ARCH_AVX2) \
+    X(vrd2_erfinv,            ARCH_AVX2) \
+    X(vrd2_sincos,            ARCH_AVX2) \
+    X(vrd2_sqrt,              ARCH_AVX2) \
+    X(vrd2_fabs,              ARCH_AVX2) \
+    X(vrd2_linearfrac,        ARCH_AVX2) \
+    X(vrd2_erfc,              ARCH_AVX2) \
+    X(vrd2_round,             ARCH_AVX2) \
+    X(vrd2_cdfnorm,           ARCH_AVX2) \
+    X(vrd2_cdfnorminv,        ARCH_AVX2) \
+    X(vrd2_erfcinv,           ARCH_AVX2) \
+    X(vrd4_cos,               ARCH_AVX2) \
+    X(vrd4_exp,               ARCH_AVX2) \
+    X(vrd4_exp2,              ARCH_AVX2) \
+    X(vrd4_exp10,             ARCH_AVX2) \
+    X(vrd4_log,               ARCH_AVX2) \
+    X(vrd4_log2,              ARCH_AVX2) \
+    X(vrd4_pow,               ARCH_AVX2) \
+    X(vrd4_powx,              ARCH_AVX2) \
+    X(vrd4_sin,               ARCH_AVX2) \
+    X(vrd4_tan,               ARCH_AVX2) \
+    X(vrd4_tanh,              ARCH_AVX2) \
+    X(vrd4_atan,              ARCH_AVX2) \
+    X(vrd4_atan2,             ARCH_AVX2) \
+    X(vrd4_erf,               ARCH_AVX2) \
+    X(vrd4_erfinv,            ARCH_AVX2) \
+    X(vrd4_sincos,            ARCH_AVX2) \
+    X(vrd4_sqrt,              ARCH_AVX2) \
+    X(vrd4_fabs,              ARCH_AVX2) \
+    X(vrd4_linearfrac,        ARCH_AVX2) \
+    X(vrd4_erfc,              ARCH_AVX2) \
+    X(vrd4_round,             ARCH_AVX2) \
+    X(vrd4_cdfnorm,           ARCH_AVX2) \
+    X(vrd4_cdfnorminv,        ARCH_AVX2) \
+    X(vrd4_erfcinv,           ARCH_AVX2) \
+    X(vrd8_cos,               ARCH_ZN4) \
+    X(vrd8_exp,               ARCH_ZN4) \
+    X(vrd8_exp2,              ARCH_ZN4) \
+    X(vrd8_exp10,             ARCH_ZN4) \
+    X(vrd8_log,               ARCH_ZN4) \
+    X(vrd8_log2,              ARCH_ZN4) \
+    X(vrd8_pow,               ARCH_ZN4) \
+    X(vrd8_powx,              ARCH_ZN4) \
+    X(vrd8_sin,               ARCH_ZN4) \
+    X(vrd8_asin,              ARCH_ZN4) \
+    X(vrd8_acos,              ARCH_ZN4) \
+    X(vrd8_tan,               ARCH_ZN4) \
+    X(vrd8_tanh,              ARCH_ZN4) \
+    X(vrd8_cosh,              ARCH_ZN4) \
+    X(vrd8_atan,              ARCH_ZN4) \
+    X(vrd8_atan2,             ARCH_ZN4) \
+    X(vrd8_erf,               ARCH_ZN4) \
+    X(vrd8_sincos,            ARCH_ZN4) \
+    X(vrd8_linearfrac,        ARCH_ZN4) \
+    X(vrd8_sqrt,              ARCH_ZN4) \
+    X(vrd8_fabs,              ARCH_ZN4) \
+    X(vrd8_erfc,              ARCH_ZN4) \
+    X(vrd8_erfinv,            ARCH_ZN4) \
+    X(vrd8_round,             ARCH_ZN4) \
+    X(vrd8_cdfnorm,           ARCH_ZN4) \
+    X(vrd8_cdfnorminv,        ARCH_ZN4) \
+    X(vrd8_erfcinv,           ARCH_ZN4) \
+    X(vrd2_acos,              ARCH_AVX2) \
+    X(vrd4_acos,              ARCH_AVX2) \
+    X(vrda_acos,              ARCH_AVX2) \
+    X(vrd4_cosh,              ARCH_AVX2) \
+    X(vrd2_asin,              ARCH_AVX2) \
+    X(vrd4_asin,              ARCH_AVX2) \
+    X(vrda_asin,              ARCH_AVX2) \
+    /* Stable Sort (Keep this section isolated from other libm content) */ \
+    X(stablesort_getsize_64f, ARCH_AVX2) \
+    X(stablesort_ascend_64f,  ARCH_AVX2)
 
-/*
- * Complex variants
- */
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cexp);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cexpf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(clog);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(clogf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cpow);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(cpowf);
-
-
-/*
- * Integer variants
- */
-extern alm_ep_func_t        G_ENTRY_PT_PTR(finite);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(finitef);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(ilogb);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(ilogbf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(lrint);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(lrintf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(lround);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(lroundf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(llrint);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(llrintf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(llround);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(llroundf);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_exp);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_exp2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_exp10);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_expm1);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_cbrt);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_log);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_log10);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_log1p);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_log2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_cos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_sin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_pow);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_sqrt);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_linearfrac);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_powx);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_sincos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_round);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_expf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_exp2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_exp10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_expm1f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_cosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_log1pf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_sinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_log2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_cbrtf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_log10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_logf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_powf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_sqrtf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_linearfracf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_powxf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_sincosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_roundf);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sincos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(sincosf);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_add);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_sub);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_mul);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_div);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_fmax);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_fmin);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_addf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_subf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_mulf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_divf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_fmaxf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_fminf);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_addi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_subi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_muli);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_divi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_fmaxi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_fmini);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_addfi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_subfi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_mulfi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_divfi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_fmaxfi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_fminfi);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_acosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_asinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_atanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_coshf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_erff);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_tanhf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_tanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_atan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_erf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_tan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_tanh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_cosh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_fabs);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_fabsf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_erfc);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_erfinv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrsa_erfcf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_cdfnorm);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_cdfnorminv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_erfcinv);
-
-#include <immintrin.h>
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_acosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_expf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_exp2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_exp10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_expm1f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_logf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_powf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_powxf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_log2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_log10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_log1pf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_cosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_coshf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_sinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_tanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_tanhf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_cbrtf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_asinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_atanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_erff);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_fabsf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_sqrtf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_linearfracf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_sincosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_erfcf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs4_roundf);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_cosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_acosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_coshf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_cbrtf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_expf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_exp2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_exp10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_log2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_log10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_logf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_sinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_tanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_atanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_tanhf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_powf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_powxf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_asinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_erff);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_fabsf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_sqrtf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_linearfracf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_sincosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_erfcf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs8_roundf);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_cbrt);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_cos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_cosh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_exp);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_exp2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_exp10);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_log);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_log2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_log10);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_log1p);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_pow);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_powx);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_sin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_tan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_atan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_atan2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_erf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_erfinv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_sincos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_sqrt);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_fabs);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_linearfrac);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_erfc);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_round);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_cdfnorm);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_cdfnorminv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_erfcinv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_cos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_cosh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_exp);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_exp2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_exp10);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_log);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_log2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_pow);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_powx);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_sin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_tan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_atan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_atan2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_erf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_erfinv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_sincos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_sqrt);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_fabs);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_linearfrac);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_erfc);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_round);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_cdfnorm);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_cdfnorminv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_erfcinv);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_cos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_tanh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_tanh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_tanh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_cosh);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_exp);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_exp2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_exp10);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_log);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_log2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_pow);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_powx);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_sin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_acos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_asin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_tan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_atan);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_atan2);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_erf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_sincos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_linearfrac);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_sqrt);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_fabs);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_erfc);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_erfinv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_round);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_cdfnorm);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_cdfnorminv);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd8_erfcinv);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_expf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_powf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_powxf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_exp10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_exp2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_logf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_log2f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_log10f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_sinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_asinf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_cosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_acosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_tanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_atanf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_tanhf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_coshf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_erff);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_sqrtf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_fabsf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_linearfracf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_sincosf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_erfcf);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrs16_roundf);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_acos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_acos);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_acos);
-
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd2_asin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrd4_asin);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(vrda_asin);
-
-/* Stable Sort (Keep this section isolated from other libm content) */
-extern alm_ep_func_t        G_ENTRY_PT_PTR(stablesort_getsize_64f);
-extern alm_ep_func_t        G_ENTRY_PT_PTR(stablesort_ascend_64f);
+#define ALM_EP_EXTERN(NAME, KIND) extern alm_ep_func_t G_ENTRY_PT_PTR(NAME);
+ALM_ENTRY_PTS(ALM_EP_EXTERN)
+#undef ALM_EP_EXTERN
 
 #endif	/* __AMD_LIBM_ENTRY_PT_PTR_H__ */

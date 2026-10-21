@@ -27,7 +27,7 @@
 
 /*
  * Compiled once per function with -DALM_FUNC=<name>. The manifest entry
- * ALM_IFACE_SLOTS_<name> supplies that function's slots.
+ * ALM_IFACE_<name> is ALM_IFACE(<variants>, <uarchs>).
  */
 
 #include <libm_macros.h>
@@ -49,11 +49,13 @@
 #define ALM_IFACE_DP ALM_IFACE_NAME
 #define ALM_IFACE_SP ALM_IFACE_CAT(ALM_IFACE_NAME, f)
 
-/* Slot policies:
-*   ROW    this row's arch symbol
-*   WIDE   Zen4 symbol on DEFAULT/ZEN/ZEN2/ZEN3, else this row
+/* Variant policies:
+*   ROW    this uarch's arch symbol
+*   WIDE   Zen4 symbol on DEFAULT, ZEN, ZEN2, and ZEN3, else this uarch
 */
-#define ALM_IFACE_ALL_SLOTS(X)                                    \
+#define ALM_IFACE(VARIANTS, UARCHS) (VARIANTS, UARCHS)
+
+#define ALM_IFACE_VARIANTS_ALL(X)                                 \
     X(SCAL_SP,     ALM_IFACE_SP,                         ROW)     \
     X(SCAL_DP,     ALM_IFACE_DP,                         ROW)     \
     X(VECT_SP_4,   ALM_IFACE_CAT(vrs4_,  ALM_IFACE_SP),  ROW)     \
@@ -65,74 +67,84 @@
     X(VECT_SP_ARR, ALM_IFACE_CAT(vrsa_,  ALM_IFACE_SP),  ROW)     \
     X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_,  ALM_IFACE_DP),  ROW)
 
-#define ALM_IFACE_SCALAR_SLOTS(X)                                 \
+#define ALM_IFACE_VARIANTS_SCALAR(X)                              \
     X(SCAL_SP, ALM_IFACE_SP, ROW)                                 \
     X(SCAL_DP, ALM_IFACE_DP, ROW)
 
-#define ALM_IFACE_ARRAY_SLOTS(X)                                  \
+#define ALM_IFACE_VARIANTS_ARRAY(X)                               \
     X(VECT_SP_ARR, ALM_IFACE_CAT(vrsa_, ALM_IFACE_SP), ROW)       \
     X(VECT_DP_ARR, ALM_IFACE_CAT(vrda_, ALM_IFACE_DP), ROW)
 
 #include "iface_manifest.h"
 
-#define ALM_IFACE_PICK_(fn) ALM_IFACE_CAT(ALM_IFACE_SLOTS_, fn)
-#define ALM_IFACE_SLOTS(X)  ALM_IFACE_PICK_(ALM_FUNC)(X)
+#define ALM_IFACE_ID ALM_IFACE_CAT(ALM_IFACE_, ALM_FUNC)
+
+/* Read one side of ALM_IFACE(<variants>, <uarchs>). */
+#define ALM_IFACE_GET_VARIANTS(spec) ALM_IFACE_GET_VARIANTS_I spec
+#define ALM_IFACE_GET_VARIANTS_I(VARIANTS, UARCHS) ALM_IFACE_VARIANTS_##VARIANTS
+#define ALM_IFACE_GET_UARCHS(spec) ALM_IFACE_GET_UARCHS_I spec
+#define ALM_IFACE_GET_UARCHS_I(VARIANTS, UARCHS) ALM_IFACE_UARCHS_##UARCHS
 
 #define ALM_IFACE_PROTO(fn)  LIBM_IFACE_PROTO(fn)
 #define ALM_IFACE_EP(fn)     G_ENTRY_PT_PTR(fn)
 
-#define ALM_IFACE_POL_ROW(ARCH, WIDE, SLOT, SYM) \
-    [ALM_FUNC_##SLOT] = &ALM_PROTO_ARCH_##ARCH(SYM),
+#define ALM_IFACE_POL_ROW(ARCH, WIDE, VARIANT, SYM) \
+    [ALM_FUNC_##VARIANT] = &ALM_PROTO_ARCH_##ARCH(SYM),
 
-#define ALM_IFACE_POL_WIDE(ARCH, WIDE, SLOT, SYM) \
-    [ALM_FUNC_##SLOT] = &ALM_PROTO_ARCH_##WIDE(SYM),
+#define ALM_IFACE_POL_WIDE(ARCH, WIDE, VARIANT, SYM) \
+    [ALM_FUNC_##VARIANT] = &ALM_PROTO_ARCH_##WIDE(SYM),
 
-/* ARCH is this row's arch token. WIDE is the Zen4 token on older rows. 
-* For a new uarch, create macro below and add it to alm_arch_funcs.funcs list.
-*/
-#define ALM_IFACE_ADAPT_DEFAULT(SLOT, SYM, POLICY) \
-    ALM_IFACE_POL_##POLICY(AVX2, ZN4, SLOT, SYM)
-#define ALM_IFACE_ADAPT_AVX512(SLOT, SYM, POLICY) \
-    ALM_IFACE_POL_##POLICY(AVX512, AVX512, SLOT, SYM)
-#define ALM_IFACE_ADAPT_ZEN(SLOT, SYM, POLICY) \
-    ALM_IFACE_POL_##POLICY(ZN, ZN4, SLOT, SYM)
-#define ALM_IFACE_ADAPT_ZEN2(SLOT, SYM, POLICY) \
-    ALM_IFACE_POL_##POLICY(ZN2, ZN4, SLOT, SYM)
-#define ALM_IFACE_ADAPT_ZEN3(SLOT, SYM, POLICY) \
-    ALM_IFACE_POL_##POLICY(ZN3, ZN4, SLOT, SYM)
-#define ALM_IFACE_ADAPT_ZEN4(SLOT, SYM, POLICY) \
-    ALM_IFACE_POL_##POLICY(ZN4, ZN4, SLOT, SYM)
-#define ALM_IFACE_ADAPT_ZEN5(SLOT, SYM, POLICY) \
-    ALM_IFACE_POL_##POLICY(ZN5, ZN5, SLOT, SYM)
-#define ALM_IFACE_ADAPT_ZEN6(SLOT, SYM, POLICY) \
-    ALM_IFACE_POL_##POLICY(ZN6, ZN6, SLOT, SYM)
+/* ARCH is this uarch's arch token. WIDE is the Zen4 token on older uarchs.
+ * For a new uarch, create the adapter below and add it to ALM_IFACE_UARCHS_ALL.
+ */
+#define ALM_IFACE_ADAPT_DEFAULT(VARIANT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(AVX2, ZN4, VARIANT, SYM)
+#define ALM_IFACE_ADAPT_AVX512(VARIANT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(AVX512, AVX512, VARIANT, SYM)
+#define ALM_IFACE_ADAPT_ZEN(VARIANT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN, ZN4, VARIANT, SYM)
+#define ALM_IFACE_ADAPT_ZEN2(VARIANT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN2, ZN4, VARIANT, SYM)
+#define ALM_IFACE_ADAPT_ZEN3(VARIANT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN3, ZN4, VARIANT, SYM)
+#define ALM_IFACE_ADAPT_ZEN4(VARIANT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN4, ZN4, VARIANT, SYM)
+#define ALM_IFACE_ADAPT_ZEN5(VARIANT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN5, ZN5, VARIANT, SYM)
+#define ALM_IFACE_ADAPT_ZEN6(VARIANT, SYM, POLICY) \
+    ALM_IFACE_POL_##POLICY(ZN6, ZN6, VARIANT, SYM)
 
 #define ALM_IFACE_UARCH(VER, ADAPT) \
-    [ALM_UARCH_VER_##VER] = { ALM_IFACE_SLOTS(ADAPT) },
+    [ALM_UARCH_VER_##VER] = { ALM_IFACE_GET_VARIANTS(ALM_IFACE_ID)(ADAPT) },
+
+#define ALM_IFACE_UARCHS_ALL(X) \
+    X(DEFAULT, ALM_IFACE_ADAPT_DEFAULT) \
+    X(AVX512,  ALM_IFACE_ADAPT_AVX512)  \
+    X(ZEN,     ALM_IFACE_ADAPT_ZEN)     \
+    X(ZEN2,    ALM_IFACE_ADAPT_ZEN2)    \
+    X(ZEN3,    ALM_IFACE_ADAPT_ZEN3)    \
+    X(ZEN4,    ALM_IFACE_ADAPT_ZEN4)    \
+    X(ZEN5,    ALM_IFACE_ADAPT_ZEN5)    \
+    X(ZEN6,    ALM_IFACE_ADAPT_ZEN6)
 
 static const struct alm_arch_funcs ALM_IFACE_CAT(__arch_funcs_, ALM_IFACE_NAME) = {
     .def_arch = ALM_UARCH_VER_DEFAULT,
     .funcs = {
-        ALM_IFACE_UARCH(DEFAULT, ALM_IFACE_ADAPT_DEFAULT)
-        ALM_IFACE_UARCH(AVX512,  ALM_IFACE_ADAPT_AVX512)
-        ALM_IFACE_UARCH(ZEN,     ALM_IFACE_ADAPT_ZEN)
-        ALM_IFACE_UARCH(ZEN2,    ALM_IFACE_ADAPT_ZEN2)
-        ALM_IFACE_UARCH(ZEN3,    ALM_IFACE_ADAPT_ZEN3)
-        ALM_IFACE_UARCH(ZEN4,    ALM_IFACE_ADAPT_ZEN4)
-        ALM_IFACE_UARCH(ZEN5,    ALM_IFACE_ADAPT_ZEN5)
-        ALM_IFACE_UARCH(ZEN6,    ALM_IFACE_ADAPT_ZEN6)
+        /* e.g. ALM_IFACE_GET_UARCHS -> ALM_IFACE_UARCHS_ALL(ALM_IFACE_UARCH). */
+        ALM_IFACE_GET_UARCHS(ALM_IFACE_ID)(ALM_IFACE_UARCH)
     },
 };
 
-#define ALM_IFACE_EP_SLOT(SLOT, SYM, POLICY) \
-    [ALM_FUNC_##SLOT] = &ALM_IFACE_EP(SYM),
+#define ALM_IFACE_EP_VARIANT(VARIANT, SYM, POLICY) \
+    [ALM_FUNC_##VARIANT] = &ALM_IFACE_EP(SYM),
 
 void
 ALM_IFACE_PROTO(ALM_IFACE_NAME)(void *arg)
 {
     alm_ep_wrapper_t ALM_IFACE_CAT(g_entry_, ALM_IFACE_NAME) = {
        .g_ep = {
-        ALM_IFACE_SLOTS(ALM_IFACE_EP_SLOT)
+        /* e.g. ALM_IFACE_GET_VARIANTS -> ALM_IFACE_VARIANTS_ALL(ALM_IFACE_EP_VARIANT). */
+        ALM_IFACE_GET_VARIANTS(ALM_IFACE_ID)(ALM_IFACE_EP_VARIANT)
         },
     };
 
@@ -140,8 +152,14 @@ ALM_IFACE_PROTO(ALM_IFACE_NAME)(void *arg)
                     &ALM_IFACE_CAT(__arch_funcs_, ALM_IFACE_NAME));
 }
 
-#undef ALM_IFACE_EP_SLOT
+#undef ALM_IFACE_EP_VARIANT
+#undef ALM_IFACE_UARCHS_ALL
 #undef ALM_IFACE_UARCH
+#undef ALM_IFACE_GET_UARCHS_I
+#undef ALM_IFACE_GET_UARCHS
+#undef ALM_IFACE_GET_VARIANTS_I
+#undef ALM_IFACE_GET_VARIANTS
+#undef ALM_IFACE_ID
 #undef ALM_IFACE_ADAPT_DEFAULT
 #undef ALM_IFACE_ADAPT_AVX512
 #undef ALM_IFACE_ADAPT_ZEN
@@ -154,8 +172,10 @@ ALM_IFACE_PROTO(ALM_IFACE_NAME)(void *arg)
 #undef ALM_IFACE_POL_ROW
 #undef ALM_IFACE_EP
 #undef ALM_IFACE_PROTO
-#undef ALM_IFACE_SLOTS
-#undef ALM_IFACE_PICK_
+#undef ALM_IFACE_VARIANTS_ARRAY
+#undef ALM_IFACE_VARIANTS_SCALAR
+#undef ALM_IFACE_VARIANTS_ALL
+#undef ALM_IFACE
 #undef ALM_IFACE_NAME
 #undef ALM_IFACE_SP
 #undef ALM_IFACE_DP

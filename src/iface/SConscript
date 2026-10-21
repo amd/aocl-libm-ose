@@ -25,7 +25,7 @@
 
 # Inherit global environment
 Import('env')
-from os.path import basename, join as joinpath
+from os.path import basename, splitext
 
 e = env.Clone()
 if e['HOST_OS'] != 'win32':
@@ -35,6 +35,8 @@ else:
 
 # Keep in sync with ALM_IFACE_FUNCS in src/iface/CMakeLists.txt
 # and the entries in iface_manifest.h.
+
+# iface functions to be compiled from the template.
 IFACE_FUNCS = ['acos', 'acosh', 'add', 'addi', 'asin', 'asinh', 'atan',
                'atanh', 'cdfnorm', 'cdfnorminv', 'ceil', 'cexp', 'clog',
                'copysign', 'cos', 'cosh', 'cospi', 'cpow', 'div', 'divi',
@@ -47,15 +49,19 @@ IFACE_FUNCS = ['acos', 'acosh', 'add', 'addi', 'asin', 'asinh', 'atan',
                'round', 'scalbln', 'scalbn', 'sin', 'sincos', 'sinh',
                'sinpi', 'sub', 'subi', 'tanh', 'tanpi', 'trunc']
 
-objs = []
-for fn in IFACE_FUNCS:
-    tpl = e.Clone()
-    tpl.Append(CPPDEFINES={'ALM_FUNC': fn})
-    objs.extend(tpl.StaticObject(target=fn, source='iface_template.c'))
+# Custom iface functions that don't fit the template.
+custom = [splitext(basename(str(src)))[0] for src in Glob('custom/*.c')]
+both = sorted(set(IFACE_FUNCS) & set(custom))
+if both:
+    Exit('iface function listed as both template and custom: ' + ' '.join(both))
 
-# Remove once all iface/*.c files are converted to templates.
-hand = [src for src in Glob('*.c')
-        if basename(str(src)) != 'iface_template.c']
-objs.extend(e.StaticObject(hand))
+objs = []
+for fn in sorted(set(IFACE_FUNCS) | set(custom)):
+    if fn in custom:
+        objs.extend(e.StaticObject(target=fn, source='custom/%s.c' % fn))
+    else:
+        tpl = e.Clone()
+        tpl.Append(CPPDEFINES={'ALM_FUNC': fn})
+        objs.extend(tpl.StaticObject(target=fn, source='iface_template.c'))
 
 Return('objs')

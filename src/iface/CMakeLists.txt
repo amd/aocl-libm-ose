@@ -27,6 +27,8 @@
 
 # iface_template.c is compiled once per function with -DALM_FUNC=<name>.
 # Keep in sync with iface_manifest.h.
+
+# iface functions to be compiled from the template.
 set(ALM_IFACE_FUNCS acos acosh add addi asin asinh atan atanh cdfnorm cdfnorminv ceil cexp clog copysign cos cosh cospi cpow div divi erf erfc erfcinv erfinv exp exp10 exp2 fabs finite floor fmax fmaxi fmin fmini fmod frexp hypot ilogb ldexp linearfrac llrint llround log log2 logb lrint lround modf mul muli nan nextafter nexttoward pow powx remainder remquo rint round scalbln scalbn sin sincos sinh sinpi sub subi tanh tanpi trunc)
 
 function(alm_iface_setup tgt)
@@ -38,18 +40,31 @@ function(alm_iface_setup tgt)
     target_compile_options(${tgt} PRIVATE ${LIBMCFLAGS})
 endfunction()
 
-foreach(fn IN LISTS ALM_IFACE_FUNCS)
-    add_library(iface_${fn} OBJECT iface_template.c)
-    target_compile_definitions(iface_${fn} PRIVATE ALM_FUNC=${fn})
+# Custom iface functions that don't fit the template.
+file(GLOB ALM_IFACE_CUSTOM_SRC CONFIGURE_DEPENDS
+     RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "custom/*.c")
+set(ALM_IFACE_CUSTOM "")
+foreach(src IN LISTS ALM_IFACE_CUSTOM_SRC)
+    cmake_path(GET src STEM fn)
+    if(fn IN_LIST ALM_IFACE_FUNCS)
+        message(FATAL_ERROR
+                "iface function listed as both template and custom: ${fn}")
+    endif()
+    list(APPEND ALM_IFACE_CUSTOM ${fn})
+endforeach()
+
+set(ALM_IFACE_ALL ${ALM_IFACE_FUNCS} ${ALM_IFACE_CUSTOM})
+list(SORT ALM_IFACE_ALL)
+
+# Compile and link files from both in alphabetical order.
+foreach(fn IN LISTS ALM_IFACE_ALL)
+    if(fn IN_LIST ALM_IFACE_CUSTOM)
+        add_library(iface_${fn} OBJECT custom/${fn}.c)
+    else()
+        add_library(iface_${fn} OBJECT iface_template.c)
+        target_compile_definitions(iface_${fn} PRIVATE ALM_FUNC=${fn})
+    endif()
     alm_iface_setup(iface_${fn})
     list(APPEND libmobj $<TARGET_OBJECTS:iface_${fn}>)
 endforeach()
-
-# Remove once all iface/*.c files are converted to templates.
-file(GLOB IFACE_SRC RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "*.c")
-list(REMOVE_ITEM IFACE_SRC iface_template.c)
-
-add_library(iface OBJECT ${IFACE_SRC})
-alm_iface_setup(iface)
-list(APPEND libmobj $<TARGET_OBJECTS:iface>)
 set(libmobj ${libmobj} PARENT_SCOPE)

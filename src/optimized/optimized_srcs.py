@@ -50,6 +50,7 @@ _OPT_TARGET_SRCS = [
 _OPT_COMMON_SRCS = [
     'exp_tables.c',
     'log_tables.c',
+    'logexpf_data.c',
     'pow_data.c',
     'sincos_tbl.c',
     'tanf_tbl.c',

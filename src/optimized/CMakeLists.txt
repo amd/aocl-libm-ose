@@ -38,6 +38,7 @@ set(OPTSRC
 set(COMMONSRC
     exp_tables.c
     log_tables.c
+    logexpf_data.c
     sincos_tbl.c
     tanf_tbl.c
     pow_data.c

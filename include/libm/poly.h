@@ -42,7 +42,17 @@
  #  define _LIBM_POLY_FMA(a, b, c)  fma((a), (b), (c))
  #endif
  #endif
-
+/*
+ * Explicit fmaf primitive
+ */
+ #if !defined(_LIBM_POLY_FMAF)
+ #if defined(__GNUC__) || defined(__clang__)
+ #  define _LIBM_POLY_FMAF(a, b, c)  __builtin_fmaf((a), (b), (c))
+ #else
+ #  include <math.h>
+ #  define _LIBM_POLY_FMAF(a, b, c)  fmaf((a), (b), (c))
+ #endif
+ #endif
 /*
 * poly = C0*r^0 + C1*r^1 + c2*r^2
 */
@@ -848,4 +858,3 @@
 
 
 #endif /* LIBM_POLY_H */
-

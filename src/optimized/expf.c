@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008-2022 Advanced Micro Devices, Inc. All rights reserved.
+ * Copyright (C) 2008-2026 Advanced Micro Devices, Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without modification,
  * are permitted provided that the following conditions are met:
@@ -26,172 +26,75 @@
  */
 
 /*
- * ISO-IEC-10967-2: Elementary Numerical Functions
- * Signature:
- *   double exp(double x)
+ * float expf(float x)
  *
- * Spec:
- *   exp(1) = e
- *   exp(x) = 1           if x ∈ F and exp(x) ≠ eˣ
- *   exp(x) = 1           if x = -0
- *   exp(x) = +inf        if x = +inf
- *   exp(x) = 0           if x = -inf
- *   exp(x) = eˣ
- *
- *   exp(x) overflows     if (approximately) x > ln(FLT_MAX) i.e., 88.72..
+ * e^x = 2^(n/64) * e^r.  Implementation notes:
+ *   1. Reduction: n = round(x*64/ln2) via the FSHIFT float-round trick;
+ *                 r = x - n*ln2/64 (one double fma), |r| <= ln2/128;  j = n mod 64.
+ *   2. Poly:      e^r = 1 + r + r^2*(1/2 + r/6)   (degree-3 Taylor, Estrin).
+ *   3. Scale:     2^(n/64) = 2^(j/64)*2^m by adding (n << 46) into the exponent
+ *                 of __two_to_jby64[j];  result = 2^(n/64) * e^r, one round.
  */
 
-#include <stdint.h>
 #include <libm_util_amd.h>
 #include <libm/alm_special.h>
-
 #include <libm_macros.h>
 #include <libm/types.h>
-
 #include <libm/typehelper.h>
 #include <libm/amd_funcs_internal.h>
 #include <libm/compiler.h>
-#include <libm/alm_special.h>
+#include <libm/poly.h>
 
-#define EXPF_N 6
-#define EXPF_POLY_DEGREE 4
-#if EXPF_N == 5
-#define EXPF_POLY_DEGREE 3
-#elif EXPF_N == 4
-#define EXPF_POLY_DEGREE 3
-#endif
+extern const uint64_t __two_to_jby64[];           /* 2^(j/64), j = 0..63 */
 
-#define EXPF_TABLE_SIZE (1 << EXPF_N)
-#define EXPF_MAX_POLY_DEGREE 4
+#define EXPF_FSHIFT        0x1.8p23f               /* 1.5*2^23 float round-to-int shifter */
+#define EXPF_TBLSZ_BY_LN2  0x1.715476p+6f          /* 64/ln2 (float)                */
+#define EXPF_LN2_BY_N      0x1.62e42fefa39efp-7    /* ln2/64 (double)               */
+#define EXPF_E1            0x1.0000000000000p-1    /* 1/2                           */
+#define EXPF_E2            0x1.5555555555555p-3    /* 1/6                           */
+#define EXPF_N             64
+#define EXPF_ESHIFT        (52 - 6)                /* 46                            */
 
-#define EXP_Y_ZERO      2
-#define EXP_Y_INF       3
-/*
- * expf_data.h needs following to be defined before include
- *    - EXPF_N
- *    - EXPF_POLY_DEGREE
- *    - EXPF_TABLE_SIZE
- *    - EXPF_MAX_POLY_DEGREE
- */
-
-#include "expf_data.h"
-
-
-
-static const struct expf_data expf_v2_data = {
-    .ln2by_tblsz = 0x1.62e42fefa39efp-7,
-    .tblsz_byln2 = 0x1.71547652b82fep+6,
-    .Huge = 0x1.8000000000000p+52,
-#if EXPF_N == 6
-    .table_v3 = __two_to_jby64,
-#elif EXPF_N == 5
-    .table_v3 = &__two_to_jby32,
-#endif
-
-    .poly = {
-        1.0,    /* 1/1! = 1 */
-        0x1.0000000000000p-1,   /* 1/2! = 1/2    */
-        0x1.5555555555555p-3,   /* 1/3! = 1/6    */
-        0x1.cacccaa4ba57cp-5,   /* 1/4! = 1/24   */
-    },
-};
-
-#define C1	expf_v2_data.poly[0]
-#define C2	expf_v2_data.poly[1]
-#define C3  expf_v2_data.poly[2]
-#define C4  expf_v2_data.poly[3]
-
-#define EXPF_LN2_BY_TBLSZ  expf_v2_data.ln2by_tblsz
-#define EXPF_TBLSZ_BY_LN2  expf_v2_data.tblsz_byln2
-#define EXPF_HUGE	   expf_v2_data.Huge
-#define EXPF_TABLE         expf_v2_data.table_v3
-
-#define EXPF_FARG_MIN -0x1.9fe368p6f    /* log(0x1p-150) ~= -103.97 */
-#define EXPF_FARG_MAX  0x1.62e42ep6f    /* log(0x1p128)  ~=   88.72  */
-
-
-static uint32_t
-top12f(float x)
-{
-    flt32_t f = {.f = x};
-    return f.u >> 20;
-}
-
-/******************************************
-* Implementation Notes
-* ---------------------
-*
-* 0. Choose 'N' as 5, EXPF_TBL_SZ = 2^N i.e 32
-*
-* 1. Argument Reduction
- ******************************************/
-#undef EXPF_N
-#define EXPF_N 6
-
-#undef EXPF_TABLE_SIZE
-#define EXPF_TABLE_SIZE (1 << EXPF_N)
+/* Domain bounds: Max = log(2^128) = 128*ln(2) ~ 88.722839 (0x1.62e43p6f, also
+ *                      ~ log(FLT_MAX); tightest float overflow cutoff);
+ *                Min = log(2^-150) = -150*ln(2) ~ -103.972077 (-0x1.9fe36ap6f,
+ *                      one float step below, for denormal flush to zero). */
+#define EXPF_FARG_MIN     -0x1.9fe36ap6f
+#define EXPF_FARG_MAX      0x1.62e43p6f
+#define EXPF_OFLOW_BITS    0x42b17218u
 
 float
 ALM_PROTO_OPT(expf)(float x)
 {
-    double_t  q, dn, r, z;
-    uint64_t n, j;
+    uint32_t ix = asuint32(x);
 
-    uint32_t top = top12f(x);
-
-    if (unlikely (top > top12f(88.0f))) {
-        if(x != x)
-            return x;
-
-        if (asuint32(x) == asuint32(-INFINITY))
-            return 0.0f;
-
-        if (x > EXPF_FARG_MAX){
-            if(asuint32(x) == PINFBITPATT_SP32)
+    if (unlikely((ix & POS_BITSET_F32) >= EXPF_OFLOW_BITS)) {
+        if (x != x)
+            return x;                             /* NaN */
+        if (ix == asuint32(-INFINITY))
+            return 0.0f;                          /* -inf -> 0 */
+        if (x >= EXPF_FARG_MAX) {
+            if (ix == PINFBITPATT_SP32)
                 return asfloat(PINFBITPATT_SP32);
-
-            /* Raise FE_OVERFLOW, FE_INEXACT */
-            return alm_expf_special(asfloat(PINFBITPATT_SP32),  ALM_E_IN_X_INF);
+            return alm_expf_special(asfloat(PINFBITPATT_SP32), ALM_E_IN_X_INF);
         }
-
-        if (x < EXPF_FARG_MIN){
-            return alm_expf_special(0.0, ALM_E_IN_X_ZERO);
-        }
+        if (x <= EXPF_FARG_MIN)
+            return alm_expf_special(0.0f, ALM_E_IN_X_ZERO);
     }
 
-    z = (double_t)x * EXPF_TBLSZ_BY_LN2;
+    float   nf = _LIBM_POLY_FMAF(x, EXPF_TBLSZ_BY_LN2, EXPF_FSHIFT);
+    uint32_t n = asuint32(nf);
+    int32_t j  = n & (EXPF_N - 1);
+    nf -= EXPF_FSHIFT;
 
-    /*
-     * n  = (int) scale(x)
-     * dn = (double) n
-     */
-#undef FAST_INTEGER_CONVERSION
-#define FAST_INTEGER_CONVERSION 1
-#if FAST_INTEGER_CONVERSION
-    dn = z + EXPF_HUGE;
+    double_t r  = _LIBM_POLY_FMA(-(double_t)nf, EXPF_LN2_BY_N, (double_t)x);
 
-    n    = asuint64(dn);
+    double_t td = asdouble(__two_to_jby64[j] + ((uint64_t)n << EXPF_ESHIFT));
 
-    dn  -=  EXPF_HUGE;
-#else
-    n = z;
-    dn = cast_i32_to_float(n);
-
-#endif
-
-    r  = (double_t)x - dn * EXPF_LN2_BY_TBLSZ;
-
-    j  = n % EXPF_TABLE_SIZE;
-
-    double_t qtmp  = C2 + (C3 * r);
-
+    double_t a  = 1.0 + r;
+    double_t b  = _LIBM_POLY_FMA(r, EXPF_E2, EXPF_E1);
     double_t r2 = r * r;
+    double_t y  = _LIBM_POLY_FMA(r2, b, a);
 
-    double_t tbl = asdouble(asuint64(EXPF_TABLE[j]) + (n << (52 - EXPF_N)));
-
-    q  = r  + (r2 * qtmp);
-
-    double_t result = tbl + tbl* q;
-
-    return (float_t)(result);
+    return (float_t)(td * y);
 }

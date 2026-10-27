@@ -122,7 +122,7 @@ for arch_name, arch_def, preferred_march, has_avx512 in arch_list:
     # Select source files
     if has_avx512:
         srcs = avx512_srcs
-        arch_flags = ['-mavx512f', '-mavx512dq']
+        arch_flags = ['-mavx512f', '-mavx512dq', '-mavx512vl']
     else:
         srcs = avx2_srcs
         arch_flags = ['-mavx2']
@@ -191,7 +191,7 @@ for arch_name, arch_def, preferred_march, has_avx512 in arch_list:
         vrsa_template_src = File(joinpath('#src/optimized', AVX512_VRSA_TEMPLATE))
         vrda_funcs = VRDA_UNARY_AVX512_FUNCS
         vrsa_funcs = VRSA_UNARY_AVX512_FUNCS
-        isa_flags = ['-mavx512f', '-mavx512dq']
+        isa_flags = ['-mavx512f', '-mavx512dq', '-mavx512vl']
     else:
         vrda_template_src = File(joinpath('#src/optimized', AVX2_VRDA_TEMPLATE))
         vrsa_template_src = File(joinpath('#src/optimized', AVX2_VRSA_TEMPLATE))

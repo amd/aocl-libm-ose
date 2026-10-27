@@ -162,9 +162,11 @@ alm_get_uach(void)
         /* Select deafult (AVX2 ISA) code-path */
         arch_ver = ALM_UARCH_VER_DEFAULT;
 
-        /* Select AVX512 ISA code-path */
-        const char* const flags_array[] = {"avx512f", "avx512dq"};
-        if (alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, flags_array, 2))
+        /* Select AVX512 ISA code-path.
+         * Kernels are built with -mavx512f -mavx512dq -mavx512vl, so all
+         * three must be present or those instructions will fault. */
+        const char* const flags_array[] = {"avx512f", "avx512dq", "avx512vl"};
+        if (alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, flags_array, 3))
             arch_ver = ALM_UARCH_VER_AVX512;
     }
     return arch_ver;

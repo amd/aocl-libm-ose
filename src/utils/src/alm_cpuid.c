@@ -138,12 +138,13 @@
 
 /*
  * CPUID feature bit positions
- *   - AVX512F, AVX512DQ: used by LibM for ISA selection
+ *   - AVX512F, AVX512DQ, AVX512VL: used by LibM for ISA selection
  *   - CLWB: used for Zen/Zen2 fallback detection
  */
 #define ALM_CPUID_LEAF7_EBX_AVX512F_BIT  16
 #define ALM_CPUID_LEAF7_EBX_AVX512DQ_BIT 17
 #define ALM_CPUID_LEAF7_EBX_CLWB_BIT     24
+#define ALM_CPUID_LEAF7_EBX_AVX512VL_BIT 31
 
 /*
  * Internal CPU info structure
@@ -254,6 +255,8 @@ alm_detect_features(unsigned int leaf7_ebx)
         features |= ALM_FEATURE_AVX512F;
     if ((leaf7_ebx >> ALM_CPUID_LEAF7_EBX_AVX512DQ_BIT) & 1)
         features |= ALM_FEATURE_AVX512DQ;
+    if ((leaf7_ebx >> ALM_CPUID_LEAF7_EBX_AVX512VL_BIT) & 1)
+        features |= ALM_FEATURE_AVX512VL;
     if ((leaf7_ebx >> ALM_CPUID_LEAF7_EBX_CLWB_BIT) & 1)
         features |= ALM_FEATURE_CLWB;
 
@@ -308,7 +311,7 @@ alm_cpuid_init(void)
     if (family >= 0xF)
         model += (ext_model << 4);
 
-    /* CPUID leaf 7: Structured extended features (AVX512F, AVX512DQ, CLWB) */
+    /* CPUID leaf 7: Structured extended features (AVX512F, AVX512DQ, AVX512VL, CLWB) */
     if (max_leaf >= 7) {
         ALM_CPUID_QUERY_EX(regs, 7, 0);
         leaf7_ebx = regs[1];
@@ -329,5 +332,6 @@ alm_cpuid_init(void)
 
     /* Store results in exported global state (for static inline API) */
     alm_g_detected_uarch    = g_cpuid.uarch;
-    alm_g_detected_features = features & (ALM_FEATURE_AVX512F | ALM_FEATURE_AVX512DQ);
+    alm_g_detected_features = features & (ALM_FEATURE_AVX512F | ALM_FEATURE_AVX512DQ |
+                                          ALM_FEATURE_AVX512VL);
 }

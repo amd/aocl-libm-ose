@@ -29,7 +29,7 @@
 #define __ALM_ARCH_AVX512_H__
 
 /*
- * This architecture is for "AVX512", same as -mavx512f, -mavx512dq
+ * This architecture is for "AVX512", same as -mavx512f, -mavx512dq, -mavx512vl
  */
 #define ALM_ARCH_AVX512         avx512
 #define ALM_PREFIX_AVX512       amd

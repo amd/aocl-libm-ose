@@ -84,14 +84,15 @@ typedef enum {
 
 /*
  * Feature flags bitmask
- *   - AVX512F, AVX512DQ: used by LibM for ISA selection
+ *   - AVX512F, AVX512DQ, AVX512VL: used by LibM for ISA selection
  *   - CLWB: used for Zen/Zen2 fallback detection (internal)
  */
 typedef enum {
     ALM_FEATURE_NONE      = 0,
     ALM_FEATURE_AVX512F   = (1 << 0),
     ALM_FEATURE_AVX512DQ  = (1 << 1),
-    ALM_FEATURE_CLWB      = (1 << 2)
+    ALM_FEATURE_CLWB      = (1 << 2),
+    ALM_FEATURE_AVX512VL  = (1 << 3),
 } alm_feature_t;
 
 /*
@@ -194,6 +195,7 @@ static inline bool alm_cpuid_arch_is_zen6(alm_cpu_num_t cpu_num)
  * Supported flag names (only flags used by LibM):
  *   "avx512f"   - AVX-512 Foundation
  *   "avx512dq"  - AVX-512 Doubleword and Quadword Instructions
+ *   "avx512vl"  - AVX-512 Vector Length Extensions
  */
 static inline bool alm_cpuid_has_flags(alm_cpu_num_t cpu_num, 
                                        const char* const flags[], int count)
@@ -211,6 +213,8 @@ static inline bool alm_cpuid_has_flags(alm_cpu_num_t cpu_num,
             required |= ALM_FEATURE_AVX512F;
         else if (strcmp(flags[i], "avx512dq") == 0)
             required |= ALM_FEATURE_AVX512DQ;
+        else if (strcmp(flags[i], "avx512vl") == 0)
+            required |= ALM_FEATURE_AVX512VL;
         else
             return false;  /* Unknown flag */
     }

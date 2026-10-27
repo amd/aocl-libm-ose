@@ -105,7 +105,8 @@ for isa_name, isa_def, has_avx512 in isa_list:
     # Select source files and ISA-specific flags
     if has_avx512:
         srcs = avx512_srcs
-        isa_flags = ['-mavx512f', '-mavx512dq', '-mfma']
+        # No -march=znver*; enable AVX512VL so EVEX 256-bit compiles.
+        isa_flags = ['-mavx512f', '-mavx512dq', '-mavx512vl', '-mfma']
     else:
         srcs = avx2_srcs
         isa_flags = ['-mavx2', '-mfma']
@@ -145,7 +146,7 @@ for isa_name, isa_def, has_avx512 in isa_list:
 # This unified loop compiles both AVX2 and AVX-512 array wrappers using a
 # single parameterized configuration. Each ISA (avx2, avx512) has its own:
 #   - Build flag (ALM_BUILD_AVX2, ALM_BUILD_AVX512)
-#   - Compiler flags (-mavx2, -mavx512f/-mavx512dq)
+#   - Compiler flags (-mavx2, -mavx512f/-mavx512dq/-mavx512vl)
 #   - Function lists and template files
 #
 # The template file uses PASTE(vrda_, ALM_FUNC) to construct the function
@@ -161,7 +162,7 @@ isa_template_configs = [
     ('avx2', 'AVX2', ['-mavx2'],
      AVX2_VRDA_TEMPLATE, AVX2_VRSA_TEMPLATE,
      VRDA_UNARY_AVX2_FUNCS, VRSA_UNARY_AVX2_FUNCS),
-    ('avx512', 'AVX512', ['-mavx512f', '-mavx512dq'],
+    ('avx512', 'AVX512', ['-mavx512f', '-mavx512dq', '-mavx512vl'],
      AVX512_VRDA_TEMPLATE, AVX512_VRSA_TEMPLATE,
      VRDA_UNARY_AVX512_FUNCS, VRSA_UNARY_AVX512_FUNCS),
 ]

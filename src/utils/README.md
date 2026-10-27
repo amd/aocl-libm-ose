@@ -89,7 +89,7 @@ ctest --test-dir build/dev-release-gcc/cpuid_tests
 ## Supported Features
 
 - AMD Zen through Zen6 microarchitecture detection
-- AVX-512 feature detection (avx512f, avx512dq - only flags used by LibM dispatcher)
+- AVX-512 feature detection (avx512f, avx512dq, avx512vl - flags used by LibM dispatcher)
 - Unknown AMD model handling:
   - Family 0x17, model <= 0x1f: Zen
   - Family 0x17, model 0x20-0x2f: CLWB flag ? Zen2 : Zen (feature fallback)

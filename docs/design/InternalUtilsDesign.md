@@ -97,7 +97,9 @@ typedef enum {
 typedef enum {
     FEATURE_NONE      = 0,
     FEATURE_AVX512F   = (1 << 0),
-    FEATURE_AVX512DQ  = (1 << 1)
+    FEATURE_AVX512DQ  = (1 << 1),
+    /* (1 << 2) is CLWB, used only for Zen/Zen2 detection */
+    FEATURE_AVX512VL  = (1 << 3),
 } feature_t;
 
 typedef struct {
@@ -114,12 +116,13 @@ typedef struct {
 
 Feature flags are read once and stored as a bitmask. Only features actually used by LibM are detected:
 
-- **Leaf 7 (EBX)**: AVX512F, AVX512DQ (used by dispatcher for ISA selection)
+- **Leaf 7 (EBX)**: AVX512F, AVX512DQ, AVX512VL (used by dispatcher for ISA selection)
 
 ```c
 // During initialization - read flags at once
 if ((leaf7_ebx >> AVX512F_BIT) & 1)  features |= FEATURE_AVX512F;
 if ((leaf7_ebx >> AVX512DQ_BIT) & 1) features |= FEATURE_AVX512DQ;
+if ((leaf7_ebx >> AVX512VL_BIT) & 1) features |= FEATURE_AVX512VL;
 
 // At runtime - simple bitmask check
 bool au_cpuid_has_flags(au_cpu_num_t cpu_num, const char* const flags[], int count)
@@ -132,7 +135,7 @@ bool au_cpuid_has_flags(au_cpu_num_t cpu_num, const char* const flags[], int cou
 }
 ```
 
-Supported feature flags (public API): `avx512f`, `avx512dq` (only flags used by LibM's iface.c).
+Supported feature flags (public API): `avx512f`, `avx512dq`, `avx512vl` (flags used by LibM's iface.c).
 
 ### 4. AMD Zen Microarchitecture Detection
 
@@ -158,7 +161,7 @@ When the CPUID module returns `UARCH_UNKNOWN` (non-AMD CPU or unrecognized famil
 the dispatcher in `iface.c` handles the fallback:
 
 1. Default to `ALM_UARCH_VER_DEFAULT` (AVX2 code path)
-2. If CPU supports avx512f + avx512dq, upgrade to `ALM_UARCH_VER_AVX512`
+2. If CPU supports avx512f + avx512dq + avx512vl, upgrade to `ALM_UARCH_VER_AVX512`
 
 Note: Unknown models within known AMD families (0x17, 0x19) use feature-based
 detection within the CPUID module itself, not dispatcher fallback.

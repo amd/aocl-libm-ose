@@ -35,7 +35,6 @@ avx2_srcs = [
     'fma_fma3.c',
     'log_fma3.c',
     'vrs4_cbrtf_fma3.c',
-    'vrs4_exp10f_fma3.c',
     'vrs4_expm1f_fma3.c',
     'vrs4_log1pf_fma3.c',
     'vrd2_cbrt_fma3.c',

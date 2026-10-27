@@ -85,11 +85,33 @@ int main(int argc, char* argv[])
 
     /* Feature detection */
     const char* avx512f[] = {"avx512f"};
+    const char* avx512dq[] = {"avx512dq"};
+    const char* avx512vl[] = {"avx512vl"};
     const char* avx512_both[] = {"avx512f", "avx512dq"};
+    const char* avx512_multi[] = {"avx512f", "avx512dq", "avx512vl"};
     int has_avx512f = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512f, 1);
-    int has_avx512dq = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_both, 2);
+    int has_avx512dq = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512dq, 1);
+    int has_avx512vl = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512vl, 1);
+    int has_avx512_both = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_both, 2);
+    int has_avx512_multi = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_multi, 3);
 
-    printf("Features: avx512f=%d avx512f+dq=%d\n", has_avx512f, has_avx512dq);
+    printf("Features: avx512f=%d avx512dq=%d avx512vl=%d "
+           "avx512f+dq=%d avx512f+dq+vl=%d\n",
+           has_avx512f, has_avx512dq, has_avx512vl,
+           has_avx512_both, has_avx512_multi);
+
+    /* A multi-flag query is true only when every listed flag is present. */
+    if (has_avx512_both != (has_avx512f && has_avx512dq)) {
+        printf("FAIL: avx512f+dq=%d, expected %d\n",
+               has_avx512_both, has_avx512f && has_avx512dq);
+        result = 1;
+    }
+    if (has_avx512_multi != (has_avx512f && has_avx512dq && has_avx512vl)) {
+        printf("FAIL: avx512f+dq+vl=%d, expected %d\n",
+               has_avx512_multi,
+               has_avx512f && has_avx512dq && has_avx512vl);
+        result = 1;
+    }
 
     /* Validate against expected architecture if provided */
     if (expected_arch != NULL) {

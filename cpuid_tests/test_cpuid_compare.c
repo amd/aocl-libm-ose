@@ -124,14 +124,20 @@ int main(void)
     printf("cpuid_has_flags[avx512dq]: %d\n",
            CPUID_HAS_FLAGS(CURRENT_CPU_NUM, avx512dq_flag, 1) ? 1 : 0);
 
+    const char* avx512vl_flag[] = {"avx512vl"};
+    printf("cpuid_has_flags[avx512vl]: %d\n",
+           CPUID_HAS_FLAGS(CURRENT_CPU_NUM, avx512vl_flag, 1) ? 1 : 0);
+
     const char* avx512_both[] = {"avx512f", "avx512dq"};
     printf("cpuid_has_flags[avx512f,avx512dq]: %d\n",
            CPUID_HAS_FLAGS(CURRENT_CPU_NUM, avx512_both, 2) ? 1 : 0);
 
+    const char* avx512_multi[] = {"avx512f", "avx512dq", "avx512vl"};
+    printf("cpuid_has_flags[avx512f,avx512dq,avx512vl]: %d\n",
+           CPUID_HAS_FLAGS(CURRENT_CPU_NUM, avx512_multi, 3) ? 1 : 0);
+
     /*
-     * Note: Internal utils only implements avx512f and avx512dq flags
-     * (the only flags LibM actually uses). Testing additional flags would
-     * show expected differences since they're not implemented internally.
+     * Internal utils implements avx512f, avx512dq, and avx512vl.
      */
 
     printf("# End of comparison output\n");

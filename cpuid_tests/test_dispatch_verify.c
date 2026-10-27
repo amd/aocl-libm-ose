@@ -74,10 +74,10 @@ typedef enum {
 static dispatch_path_t get_expected_dispatch(void)
 {
     const char* avx512f_flag[] = {"avx512f"};
-    const char* avx512_both[] = {"avx512f", "avx512dq"};
+    const char* avx512_generic[] = {"avx512f", "avx512dq", "avx512vl"};
     
     int has_avx512f = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512f_flag, 1);
-    int has_avx512_both = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_both, 2);
+    int has_avx512_generic = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_generic, 3);
     if (alm_cpuid_arch_is_zen6(ALM_CURRENT_CPU_NUM)) {
         return has_avx512f ? DISPATCH_ZEN6 : DISPATCH_ZEN3;
     }
@@ -97,8 +97,9 @@ static dispatch_path_t get_expected_dispatch(void)
         return DISPATCH_ZEN;
     }
     
-    /* Non-AMD fallback */
-    return has_avx512_both ? DISPATCH_AVX512 : DISPATCH_DEFAULT;
+    /* Non-Zen fallback. Generic objects are built with -mavx512vl, so VL is
+     * required together with F and DQ. Zen4/5/6 above still key off AVX512F. */
+    return has_avx512_generic ? DISPATCH_AVX512 : DISPATCH_DEFAULT;
 }
 
 static const char* dispatch_path_name(dispatch_path_t path)
@@ -152,18 +153,20 @@ static void test_feature_flag_consistency(void)
 {
     printf("\n=== Test: Feature Flag Consistency ===\n");
     
-    /* Note: This module only supports avx512f and avx512dq flag queries.
-     * Other flags (avx, avx2, fma, etc.) are not supported and return 0. */
+    /* Supported dispatcher flags are avx512f, avx512dq, and avx512vl.
+     * Other flags (avx, avx2, fma, avx512bw, etc.) return false. */
     const char* avx512f[] = {"avx512f"};
     const char* avx512dq[] = {"avx512dq"};
+    const char* avx512vl[] = {"avx512vl"};
     
     int has_avx512f = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512f, 1);
     int has_avx512dq = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512dq, 1);
+    int has_avx512vl = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512vl, 1);
     
-    INFO("AVX512F=%d AVX512DQ=%d (only supported flags)", 
-         has_avx512f, has_avx512dq);
+    INFO("AVX512F=%d AVX512DQ=%d AVX512VL=%d",
+         has_avx512f, has_avx512dq, has_avx512vl);
     
-    /* AVX512DQ implies AVX512F */
+    /* AVX512DQ requires AVX512F. VL is an independent CPUID bit. */
     if (has_avx512dq) {
         CHECK(has_avx512f, "AVX512DQ implies AVX512F is present");
     } else {
@@ -210,11 +213,11 @@ static void test_dispatch_path_selection(void)
     } else if (strcmp(arch, "ZEN") == 0) {
         CHECK(path == DISPATCH_ZEN, "ZEN dispatch is ZEN");
     } else {
-        /* Non-AMD */
-        const char* avx512_both[] = {"avx512f", "avx512dq"};
-        int has_both = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_both, 2);
-        CHECK(path == (has_both ? DISPATCH_AVX512 : DISPATCH_DEFAULT),
-              "Non-AMD dispatch correct based on AVX512 support");
+        /* Non-Zen: generic AVX-512 requires F, DQ, and VL. */
+        const char* avx512_generic[] = {"avx512f", "avx512dq", "avx512vl"};
+        int has_generic = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_generic, 3);
+        CHECK(path == (has_generic ? DISPATCH_AVX512 : DISPATCH_DEFAULT),
+              "Non-Zen dispatch requires AVX512F+DQ+VL");
     }
 }
 
@@ -276,33 +279,38 @@ static void test_api_stability(void)
 
 /*
  * Test 6: Verify combined flag detection
- * Note: Internal utils only supports avx512f and avx512dq flags (used by LibM)
+ * Dispatcher flags are avx512f, avx512dq, and avx512vl.
  */
 static void test_combined_flags(void)
 {
     printf("\n=== Test: Combined Flag Detection ===\n");
     
     /* Test that checking multiple supported flags works correctly */
-    const char* avx512_flags[] = {"avx512f", "avx512dq"};
-    int has_avx512 = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_flags, 2);
+    const char* avx512_flags[] = {"avx512f", "avx512dq", "avx512vl"};
+    int has_avx512 = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_flags, 3);
     
     /* If we have both AVX512 flags, we should have each individually */
     if (has_avx512) {
         const char* f[] = {"avx512f"};
         const char* dq[] = {"avx512dq"};
+        const char* vl[] = {"avx512vl"};
         
         CHECK(alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, f, 1), 
               "Combined AVX512 includes AVX512F");
         CHECK(alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, dq, 1), 
               "Combined AVX512 includes AVX512DQ");
-        INFO("Multi-flag detection validated: both avx512f and avx512dq detected");
+        CHECK(alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, vl, 1),
+              "Combined AVX512 includes AVX512VL");
+        INFO("Multi-flag detection validated: avx512f, avx512dq, and avx512vl");
     } else {
-        INFO("No combined AVX512F+DQ support, checking individual flags");
+        INFO("No combined AVX512F+DQ+VL support, checking individual flags");
         const char* f[] = {"avx512f"};
         const char* dq[] = {"avx512dq"};
+        const char* vl[] = {"avx512vl"};
         int has_f = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, f, 1);
         int has_dq = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, dq, 1);
-        INFO("AVX512F: %d, AVX512DQ: %d", has_f, has_dq);
+        int has_vl = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, vl, 1);
+        INFO("AVX512F: %d, AVX512DQ: %d, AVX512VL: %d", has_f, has_dq, has_vl);
         CHECK(1, "Individual flag check completed");
     }
     
@@ -310,6 +318,33 @@ static void test_combined_flags(void)
     const char* unknown_flags[] = {"avx512f", "unknown_flag"};
     int has_unknown = alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, unknown_flags, 2);
     CHECK(!has_unknown, "Unknown flag in combination returns false");
+}
+
+/*
+ * Generic AVX-512 objects contain AVX-512VL instructions. The non-Zen gate
+ * must reject F+DQ when VL is clear, and accept F+DQ+VL.
+ * Feature bits are set directly so this does not depend on the host CPU.
+ */
+static void test_generic_avx512_requires_vl(void)
+{
+    printf("\n=== Test: Generic AVX-512 gate requires AVX512VL ===\n");
+
+    const char* avx512_all[] = {"avx512f", "avx512dq", "avx512vl"};
+    const char* avx512vl[] = {"avx512vl"};
+    unsigned int saved = alm_g_detected_features;
+
+    alm_g_detected_features = ALM_FEATURE_AVX512F | ALM_FEATURE_AVX512DQ;
+    CHECK(!alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_all, 3),
+          "F+DQ without VL stays off the generic AVX-512 path");
+
+    alm_g_detected_features = ALM_FEATURE_AVX512F | ALM_FEATURE_AVX512DQ |
+                              ALM_FEATURE_AVX512VL;
+    CHECK(alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512_all, 3),
+          "F+DQ+VL satisfies the generic AVX-512 gate");
+    CHECK(alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, avx512vl, 1),
+          "avx512vl is a recognized feature flag");
+
+    alm_g_detected_features = saved;
 }
 
 /*
@@ -329,13 +364,13 @@ static void print_cpu_report(void)
     
     printf("\nFeature Flags (supported by internal utils):\n");
     const char* flags[][1] = {
-        {"avx512f"}, {"avx512dq"}
+        {"avx512f"}, {"avx512dq"}, {"avx512vl"}
     };
     const char* names[] = {
-        "AVX512F", "AVX512DQ"
+        "AVX512F", "AVX512DQ", "AVX512VL"
     };
     
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         printf("  %-10s: %s\n", names[i],
                alm_cpuid_has_flags(ALM_CURRENT_CPU_NUM, flags[i], 1) ? "YES" : "NO");
     }
@@ -366,6 +401,7 @@ int main(void)
     test_zen4_plus_avx512_requirement();
     test_api_stability();
     test_combined_flags();
+    test_generic_avx512_requires_vl();
     
     /* Summary */
     printf("\n============================================\n");

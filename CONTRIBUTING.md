@@ -120,10 +120,13 @@ When adding a new math function or variant, the following files typically need t
 | Category | Files/Directories | Description |
 |----------|-------------------|-------------|
 | **Public Headers** | `include/external/amdlibm.h`, `include/external/amdlibm_vec.h` | Add function declarations (all routines use the `amd_` prefix, e.g., `amd_exp`, `amd_vrd4_exp`, `amd_vrsa_expf`) |
-| **Internal Headers** | `include/libm/__alm_func_internal.h`, `include/libm/entry_pt.h`, `include/libm/iface.h`, `include/libm_amd.h` | Update internal declarations/macros for compilation, dispatch/redirect, and test/build integration (not part of the installed public API) |
-| **Interface Layer** | `src/iface/<func>.c` | Add dispatch logic to route function calls to appropriate optimized implementations |
-| **Optimized Implementation** | `src/optimized/<func>.c` | Add optimized implementation (CMake automatically compiles for each architecture: Zen-Zen6, and ISA: AVX2, AVX512) |
-| **Build System** | `src/optimized/CMakeLists.txt` | Register source files in CMake (typically handled automatically; manual updates only if needed) |
+| **Internal Prototypes** | `include/libm/alm_proto.h` | Internal declarations (`__alm_func_internal.h` and `libm_amd.h` are generated from it) |
+| **Interface Layer** | `src/iface/iface_manifest.h`, `src/iface/CMakeLists.txt`, `src/iface/SConscript` | Dispatch table per function (`src/iface/custom/` only if no preset fits) |
+| **Dispatch Lists** | `include/libm/iface.h`, `include/libm/entry_pt.h`, `src/entry_pt_map.c` | Interface registration, entry points, trampolines and weak aliases |
+| **Windows Exports** | `scripts/libalm.def` | Exported `amd_` symbols |
+| **Optimized Implementation** |`src/optimized/<func>.c` | Add optimized implementation (Build system automatically compiles for each architecture: 
+Zen-Zen6, and ISA: AVX2, AVX512) |
+| **Build System** | `src/optimized/optimized_srcs.cmake`, `src/optimized/optimized_srcs.py` | Shared array wrapper template lists (other sources are picked up automatically) |
 | **Tests** | `gtests/<func>/` | Create test directory with accuracy, conformance, and performance tests |
 
 For detailed architecture and implementation guidance, refer to the source code of existing functions as examples. For static vs dynamic dispatch, see [CMakeBuildSystem.md - Static Dispatch](docs/CMakeBuildSystem.md#48-static-dispatch-configuration-linux-only).

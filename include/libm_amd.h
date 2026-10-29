@@ -35,12 +35,13 @@
 #include <immintrin.h>
 #endif
 
+#include <complex.h>
+#include <libm/types.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#include <complex.h>
-#include <libm/types.h>
 #define ALM_PROTO_NAME(sym) FN_PROTOTYPE(sym)
 #ifdef __AVX512F__
 #define ALM_PROTO_M512 1 /* Public header: Callers can pass __m512 / __m512d only when AVX-512 is enabled. */

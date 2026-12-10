@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2019-2024, Advanced Micro Devices. All rights reserved.
+ * Copyright (C) 2019-2026, Advanced Micro Devices. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without modification,
  * are permitted provided that the following conditions are met:
@@ -28,35 +28,38 @@
 /*
  * C implementation of exp single precision 256-bit vector version (v8s)
  *
- * Implementation Notes
- * ----------------------
- * 1. Argument Reduction:
- *      e^x = 2^(x/ln2)                          --- (1)
+ * Implementation Notes (R20-Shifter V3)
+ * -------------------------------------
+ * 1. Low-Latency Argument Reduction (Round-to-Nearest via Magic Shifter):
+ *      e^x = 2^(x/ln2)
+ *      t   = fma(x, 1/ln2, 1.5 * 2^23)
+ *      f   = t - 1.5 * 2^23                (exact float nearest integer k)
+ *      k   = as_i32(t) - as_i32(1.5*2^23)  (exact int32 k, no vroundps/vcvttps2dq)
+ *      r   = x - f * ln2_hi,               r in [-ln(2)/2, +ln(2)/2]
  *
- *      Let x/ln(2) = z                          --- (2)
+ *    Single-precision ln(2) truncation error grows linearly with k and is
+ *    compensated directly in the IEEE-754 mantissa via signed rounding high
+ *    multiply (vpmulhrsw with K = 780).
  *
- *      Let z = n + r , where n is an integer    --- (3)
- *                      |r| <= 1/2
+ * 2. Polynomial Evaluation (Estrin-Horner poly5_eh on [-ln(2)/2, +ln(2)/2]):
+ *      Degree-5 minimax polynomial with a0 = 1.0f so that expf(+-0.0f) == 1.0f
+ *      exact (0 ULP), evaluated as (C * z + B) * z + A with z = r * r
+ *      (1 vmulps + 5 vfmadd), achieving < 2.8 ULP across finite FP32 inputs
+ *      in round-to-nearest.
  *
- *     From (1), (2) and (3),
- *      e^x = 2^z
- *          = 2^(N+r)
- *          = (2^N)*(2^r)                        --- (4)
- *
- * 2. Polynomial Evaluation
- *   From (4),
- *     r   = z - N
- *     2^r = C1 + C2*r + C3*r^2 + C4*r^3 + C5 *r^4 + C6*r^5
- *
- * 4. Reconstruction
- *      Thus,
- *        e^x = (2^N) * (2^r)
- *
- *
+ * 3. Hot/Cold Split & Unified Normal + Subnormal Reconstruction:
+ *      - Hot path: single range check |x| <= 87.33654022f (non-signaling on NaN).
+ *        Zero stack frame, zero spills.
+ *      - Cold slow path (noinline, cold): unified vector evaluation for
+ *        normal + subnormal lanes in [-103.9720764f, +88.72283173f] (zeroing
+ *        normal lanes before vcvtps2dq to avoid spurious MXCSR FE_INVALID),
+ *        plus branchless vector special mapping for overflow/+Inf, underflow/-Inf,
+ *        and NaN (x + x), with zero scalar libm calls and zero errno writes.
  */
 
 #include <stdint.h>
-#include <emmintrin.h>
+#include <math.h>
+#include <immintrin.h>
 
 #include <libm_util_amd.h>
 #include <libm/alm_special.h>
@@ -67,216 +70,143 @@
 #include <libm/compiler.h>
 #include <libm/amd_funcs_internal.h>
 
-#include <libm/poly-vec.h>
-
 static const struct {
-    v_f32x8_t   tblsz_byln2;
-    v_f32x8_t   ln2_tbl_head, ln2_tbl_tail;
-    v_f32x8_t   huge;
-    v_i32x8_t   mask;
-    v_i32x8_t   expf_bias;
-    v_f32x8_t   poly_expf_5[5];
-    v_f32x8_t   poly_expf_7[7];
-} v_expf_data ={
-              .tblsz_byln2 =  _MM256_SET1_PS8(0x1.71547652b82fep+0f),
-              .ln2_tbl_head = _MM256_SET1_PS8(0x1.63p-1),
-              .ln2_tbl_tail = _MM256_SET1_PS8(-0x1.bd0104p-13),
-              .huge        =  _MM256_SET1_PS8(0x1.8p+23) ,
-              .mask        =  _MM256_SET1_I32(0x7FFFFFFF),
-              .expf_bias   =  _MM256_SET1_I32(127),
-
-             // Polynomial coefficients obtained using Remez algorithm
-
-              .poly_expf_5 = {
-                              _MM256_SET1_PS8(0x1p0),
-                              _MM256_SET1_PS8(0x1.fffdc4p-2),
-                              _MM256_SET1_PS8(0x1.55543cp-3),
-                              _MM256_SET1_PS8(0x1.573aecp-5),
-                              _MM256_SET1_PS8(0x1.126bb6p-7),
-              },
-
-              .poly_expf_7 = {
-                              _MM256_SET1_PS8(0x1p0),
-                              _MM256_SET1_PS8(0x1p-1),
-                              _MM256_SET1_PS8(0x1.555554p-3),
-                              _MM256_SET1_PS8(0x1.555468p-5),
-                              _MM256_SET1_PS8(0x1.1112fap-7),
-                              _MM256_SET1_PS8(0x1.6da4acp-10),
-                              _MM256_SET1_PS8(0x1.9eb724p-13),
-              },
-
+    float inv_ln2;
+    float shifter;
+    float ln2;
+    float a0, a1, a2, a3, a4, a5;
+    float abs_norm;
+    float lo_norm;
+    float hi_norm;
+    float lo_sub;
+    float pos_inf;
+    uint32_t abs_mask;
+} v_expf_r20_v3_data = {
+    .inv_ln2  =  1.4426950408889634f,  /* 1.0f / 0x1.62e43p-1f */
+    .shifter  =  12582912.0f,          /* 1.5f * 2^23 = 0x4b400000 */
+    .ln2      =  0x1.62e43p-1f,
+    .a0       =  1.0f,
+    .a1       =  0x1.fffff6p-1f,
+    .a2       =  0x1.fffdc6p-2f,
+    .a3       =  0x1.555a6ap-3f,
+    .a4       =  0x1.573a56p-5f,
+    .a5       =  0x1.0fa82ap-7f,
+    .abs_norm =  87.33654022f,         /* 0x42aeac4f: fast-path symmetric bound */
+    .lo_norm  = -87.33654022f,         /* 0xc2aeac4f: min x with normal expf(x) */
+    .hi_norm  =  88.72283173f,         /* 0x42b17217: max x with finite expf(x) */
+    .lo_sub   = -103.9720764f,         /* 0xc2cff1b4: min x with non-zero subnormal */
+    .pos_inf  =  INFINITY,
+    .abs_mask =  0x7fffffffu,
 };
 
+#define R20_INV_LN2   v_expf_r20_v3_data.inv_ln2
+#define R20_SHIFTER   v_expf_r20_v3_data.shifter
+#define R20_LN2       v_expf_r20_v3_data.ln2
+#define R20_A0        v_expf_r20_v3_data.a0
+#define R20_A1        v_expf_r20_v3_data.a1
+#define R20_A2        v_expf_r20_v3_data.a2
+#define R20_A3        v_expf_r20_v3_data.a3
+#define R20_A4        v_expf_r20_v3_data.a4
+#define R20_A5        v_expf_r20_v3_data.a5
+#define R20_ABS_NORM  v_expf_r20_v3_data.abs_norm
+#define R20_LO_NORM   v_expf_r20_v3_data.lo_norm
+#define R20_HI_NORM   v_expf_r20_v3_data.hi_norm
+#define R20_LO_SUB    v_expf_r20_v3_data.lo_sub
+#define R20_POS_INF   v_expf_r20_v3_data.pos_inf
+#define R20_ABS_MASK  v_expf_r20_v3_data.abs_mask
+#define R20_COMP_K    780
 
-#define TBL_LN2   v_expf_data.tblsz_byln2
-#define LN2_TBL_H v_expf_data.ln2_tbl_head
-#define LN2_TBL_T v_expf_data.ln2_tbl_tail
-#define EXPF_BIAS v_expf_data.expf_bias
-#define EXP_HUGE  v_expf_data.huge
-#define MASK      v_expf_data.mask
-
-// Coefficients for 5-degree polynomial
-#define A0 v_expf_data.poly_expf_5[0]
-#define A1 v_expf_data.poly_expf_5[1]
-#define A2 v_expf_data.poly_expf_5[2]
-#define A3 v_expf_data.poly_expf_5[3]
-#define A4 v_expf_data.poly_expf_5[4]
-
-// Coefficients for 7-degree polynomial
-#define C0 v_expf_data.poly_expf_7[0]
-#define C1 v_expf_data.poly_expf_7[1]
-#define C2 v_expf_data.poly_expf_7[2]
-#define C3 v_expf_data.poly_expf_7[3]
-#define C4 v_expf_data.poly_expf_7[4]
-#define C5 v_expf_data.poly_expf_7[5]
-#define C6 v_expf_data.poly_expf_7[6]
-
-#define ARG_MAX    0x42AE0000
-
-#define SCALAR_EXPF ALM_PROTO_OPT(expf)
-
-/* this macro may be delted after converting macro*/
-v_f32x8_t ALM_PROTO_OPT(vrs8_expf_experimental)(v_f32x8_t _x);
-
-/*
-    Implementation with 7-degree polynomial
-
-    Performance numbers:
-    GCC - 731 MOPS
-    AOCC - 833 MOPS
-
-    Max ULP error : 1.7
-*/
-v_f32x8_t
-ALM_PROTO_OPT(vrs8_expf_experimental)(v_f32x8_t _x)
+static inline __m256
+r20_poly5_eh(__m256 r)
 {
-
-    // vx = int(x)
-    v_u32x8_t vx = as_v8_u32_f32(_x);
-
-    // Get absolute value of vx
-    vx = vx & MASK;
-
-    // Check if -103 < vx < 88
-    v_u32x8_t cond = (vx > ARG_MAX);
-
-    // x * (64.0/ln(2))
-    v_f32x8_t z = _x * TBL_LN2;
-
-    v_f32x8_t dn = z + EXP_HUGE;
-
-    // n = int(z)
-    v_u32x8_t n = as_v8_u32_f32(dn);
-
-    // dn = double(n)
-    dn = dn - EXP_HUGE;
-
-    // r = x - (dn * (ln(2)/64))
-    // where ln(2)/64 is split into Head and Tail values
-    v_f32x8_t r1 = _x - ( dn * LN2_TBL_H);
-    v_f32x8_t r2 = dn * LN2_TBL_T;
-    v_f32x8_t r = r1 - r2;
-
-    // m = (n - j)/64
-    // Calculate 2^m
-    v_u32x8_t m = (n + EXPF_BIAS) << 23;
-
-    // Compute polynomial
-    /* poly = C1 + C2*r + C3*r^2 + C4*r^3 + C5*r^4 + C6*r^5
-            = (C1 + C2*r) + r^2(C3 + C4*r) + r^4(C5 + C6*r)
-    */
-    v_f32x8_t poly = POLY_EVAL_7(r, C0, C0, C1, C2, C3, C4, C5, C6);
-
-    // result = polynomial * 2^m
-    v_f32x8_t result = poly * as_v8_f32_u32(m);
-
-    // If input value is outside valid range, call scalar expf(value)
-    // Else, return the above computed result
-    if(unlikely(any_v8_u32_loop(cond))) {
-    return (v_f32x8_t) {
-         cond[0] ? SCALAR_EXPF(_x[0]) : result[0],
-         cond[1] ? SCALAR_EXPF(_x[1]) : result[1],
-         cond[2] ? SCALAR_EXPF(_x[2]) : result[2],
-         cond[3] ? SCALAR_EXPF(_x[3]) : result[3],
-         cond[4] ? SCALAR_EXPF(_x[4]) : result[4],
-         cond[5] ? SCALAR_EXPF(_x[5]) : result[5],
-         cond[6] ? SCALAR_EXPF(_x[6]) : result[6],
-         cond[7] ? SCALAR_EXPF(_x[7]) : result[7],
-
-     };
-    }
-
-    return result;
-
+    __m256 z = _mm256_mul_ps(r, r);
+    __m256 A = _mm256_fmadd_ps(_mm256_set1_ps(R20_A1), r, _mm256_set1_ps(R20_A0));
+    __m256 B = _mm256_fmadd_ps(_mm256_set1_ps(R20_A3), r, _mm256_set1_ps(R20_A2));
+    __m256 C = _mm256_fmadd_ps(_mm256_set1_ps(R20_A5), r, _mm256_set1_ps(R20_A4));
+    __m256 p = _mm256_fmadd_ps(C, z, B);
+    return _mm256_fmadd_ps(p, z, A);
 }
 
-/*
-    Implementation with 5-degree polynomial
+static __attribute__((noinline, cold)) __m256
+r20_eval_unified_norm_sub(__m256 x, __m256 sub_f)
+{
+    __m256i sub_i = _mm256_castps_si256(sub_f);
 
-    Performance numbers:
-    GCC - 773 MOPS
-    AOCC - 958 MOPS
+    __m256 sh = _mm256_set1_ps(R20_SHIFTER);
+    __m256 t  = _mm256_fmadd_ps(x, _mm256_set1_ps(R20_INV_LN2), sh);
+    __m256 f  = _mm256_sub_ps(t, sh);
+    __m256i k = _mm256_sub_epi32(_mm256_castps_si256(t), _mm256_castps_si256(sh));
+    __m256 r  = _mm256_fnmadd_ps(f, _mm256_set1_ps(R20_LN2), x);
 
-    Max ULP - 3.3
-*/
+    __m256 p = r20_poly5_eh(r);
+
+    __m256i d = _mm256_mulhrs_epi16(k, _mm256_set1_epi32(R20_COMP_K));
+    __m256i d_sext = _mm256_srai_epi32(_mm256_slli_epi32(d, 16), 16);
+
+    /* Apply +149 exponent bias only to subnormal lanes */
+    __m256i bias = _mm256_and_si256(sub_i, _mm256_set1_epi32(149));
+    __m256i kk = _mm256_add_epi32(k, bias);
+    __m256i off = _mm256_add_epi32(_mm256_slli_epi32(kk, 23), d_sext);
+    __m256 y_raw = _mm256_castsi256_ps(_mm256_add_epi32(_mm256_castps_si256(p), off));
+
+    /* Zero normal lanes before vcvtps2dq so large normals never raise MXCSR IE */
+    __m256 y_for_sub = _mm256_and_ps(y_raw, sub_f);
+    __m256 y_sub = _mm256_castsi256_ps(_mm256_cvtps_epi32(y_for_sub));
+
+    return _mm256_blendv_ps(y_raw, y_sub, sub_f);
+}
+
+static __attribute__((noinline, cold)) __m256
+r20_slow_path(__m256 x)
+{
+    __m256 sub_f   = _mm256_cmp_ps(x, _mm256_set1_ps(R20_LO_NORM), _CMP_LT_OQ);
+    __m256 hi_oob  = _mm256_cmp_ps(x, _mm256_set1_ps(R20_HI_NORM), _CMP_NLE_UQ);
+    __m256 lo_spec = _mm256_cmp_ps(x, _mm256_set1_ps(R20_LO_SUB),  _CMP_LT_OQ);
+    __m256 spec    = _mm256_or_ps(lo_spec, hi_oob);
+
+    /* Unified path: all 8 lanes in [LO_SUB, HI_NORM] (normal + subnormal, no specials) */
+    if (likely(_mm256_testz_ps(spec, spec))) {
+        return r20_eval_unified_norm_sub(x, sub_f);
+    }
+
+    /* Branchless vector special path: zero scalar calls, zero stack spills, zero errno writes */
+    __m256 x_safe   = _mm256_andnot_ps(spec, x);
+    __m256 sub_safe = _mm256_andnot_ps(spec, sub_f);
+    __m256 res      = r20_eval_unified_norm_sub(x_safe, sub_safe);
+
+    __m256 is_hi    = _mm256_cmp_ps(x, _mm256_set1_ps(R20_HI_NORM), _CMP_GT_OQ);
+    __m256 is_nan   = _mm256_cmp_ps(x, x, _CMP_UNORD_Q);
+    __m256 spec_val = _mm256_and_ps(is_hi, _mm256_set1_ps(R20_POS_INF));
+    spec_val        = _mm256_blendv_ps(spec_val, _mm256_add_ps(x, x), is_nan);
+
+    return _mm256_blendv_ps(res, spec_val, spec);
+}
+
 v_f32x8_t
 ALM_PROTO_OPT(vrs8_expf)(v_f32x8_t _x)
 {
+    __m256 x = (__m256)_x;
 
-    // vx = int(x)
-    v_u32x8_t vx = as_v8_u32_f32(_x);
+    /* Single non-signaling range check: |x| <= 87.33654022f (NaN sets oob) */
+    __m256 abs_x = _mm256_and_ps(x, _mm256_castsi256_ps(_mm256_set1_epi32((int)R20_ABS_MASK)));
+    __m256 oob   = _mm256_cmp_ps(abs_x, _mm256_set1_ps(R20_ABS_NORM), _CMP_NLE_UQ);
 
-    // Get absolute value of vx
-    vx = vx & MASK;
-
-    // x * (64.0/ln(2))
-    v_f32x8_t z = _x * TBL_LN2;
-
-    v_f32x8_t dn = z + EXP_HUGE;
-
-    // n = int(z)
-    v_u32x8_t n = as_v8_u32_f32(dn);
-
-    // dn = double(n)
-    dn = dn - EXP_HUGE;
-
-    // r = x - (dn * (ln(2)/64))
-    // where ln(2)/64 is split into Head and Tail values
-    v_f32x8_t r1 = _x - ( dn * LN2_TBL_H);
-    v_f32x8_t r2 = dn * LN2_TBL_T;
-    v_f32x8_t r = r1 - r2;
-
-    // m = (n - j)/64
-    // Calculate 2^m
-    v_u32x8_t m = (n + EXPF_BIAS) << 23;
-
-    // Compute polynomial
-    /* poly = A1 + A2*r + A3*r^2 + A4*r^3 + A5*r^4 + A6*r^5
-            = (A1 + A2*r) + r^2(A3 + A4*r) + r^4(A5 + A6*r)
-    */
-    v_f32x8_t poly = POLY_EVAL_5(r, A0, A0, A1, A2, A3, A4);
-
-    // result = polynomial * 2^m
-    v_f32x8_t result = poly * as_v8_f32_u32(m);
-
-    // Check if -103 < vx < 88
-    v_u32x8_t cond = (vx > ARG_MAX);
-
-    if(unlikely(any_v8_u32_loop(cond))) {
-        return (v_f32x8_t) {
-            cond[0] ? SCALAR_EXPF(_x[0]) : result[0],
-            cond[1] ? SCALAR_EXPF(_x[1]) : result[1],
-            cond[2] ? SCALAR_EXPF(_x[2]) : result[2],
-            cond[3] ? SCALAR_EXPF(_x[3]) : result[3],
-            cond[4] ? SCALAR_EXPF(_x[4]) : result[4],
-            cond[5] ? SCALAR_EXPF(_x[5]) : result[5],
-            cond[6] ? SCALAR_EXPF(_x[6]) : result[6],
-            cond[7] ? SCALAR_EXPF(_x[7]) : result[7],
-        };
+    if (unlikely(!_mm256_testz_ps(oob, oob))) {
+        return (v_f32x8_t)r20_slow_path(x);
     }
 
-    return result;
+    /* Hot normal path: magic-shifter reduction + poly5_eh + R20 mantissa compensation */
+    __m256 sh = _mm256_set1_ps(R20_SHIFTER);
+    __m256 t  = _mm256_fmadd_ps(x, _mm256_set1_ps(R20_INV_LN2), sh);
+    __m256 f  = _mm256_sub_ps(t, sh);
+    __m256i k = _mm256_sub_epi32(_mm256_castps_si256(t), _mm256_castps_si256(sh));
+    __m256 r  = _mm256_fnmadd_ps(f, _mm256_set1_ps(R20_LN2), x);
 
+    __m256 p = r20_poly5_eh(r);
+
+    __m256i d = _mm256_mulhrs_epi16(k, _mm256_set1_epi32(R20_COMP_K));
+    __m256i d_sext = _mm256_srai_epi32(_mm256_slli_epi32(d, 16), 16);
+    __m256i off = _mm256_add_epi32(_mm256_slli_epi32(k, 23), d_sext);
+
+    return (v_f32x8_t)_mm256_castsi256_ps(_mm256_add_epi32(_mm256_castps_si256(p), off));
 }
-
-

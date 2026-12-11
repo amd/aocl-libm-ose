@@ -24,7 +24,10 @@
  * POSSIBILITY OF SUCH DAMAGE.
  *
  */
+
 #include <stdint.h>
+#include <immintrin.h>
+
 #include <libm_util_amd.h>
 #include <libm/alm_special.h>
 #include <libm_macros.h>
@@ -33,129 +36,95 @@
 #include <libm/typehelper-vec.h>
 #include <libm/amd_funcs_internal.h>
 #include <libm/compiler.h>
-#include <libm/poly.h>
 
-
-/*
- * Signature:
- *    v_f32x8_t amd_vrs8_sinf(v_f32x8_t x)
- *
- *
- *
- ******************************************
- * Implementation Notes
- * ---------------------
- *
- * Convert given x into the form
- * |x| = N * pi + f where N is an integer and f lies in [-pi/2,pi/2]
- * N is obtained by : N = round(x/pi)
- * f is obtained by : f = abs(x)-N*pi
- * sin(x) = sin(N * pi + f) = sin(N * pi)*cos(f) + cos(N*pi)*sin(f)
- * sin(x) = sign(x)*sin(f)*(-1)**N
- *
- * The term sin(f) can be approximated by using a polynomial
- *
- ******************************************
-*/
-
-static struct {
-    v_f32x8_t invpi, pi1, pi2, pi3;
-    v_f32x8_t shift;
-    v_u32x8_t mask32;
-    v_u32x8_t max_arg;
-    v_f32x8_t poly_sinf[5];
- } v8_sinf_data = {
-     .max_arg = _MM256_SET1_I32(0x49800000), /* 0x1p20f */
-     .mask32    = _MM256_SET1_I32(0x7fffffff),
-     .pi1    = _MM256_SET1_PS8(-0x1.921fb6p1),
-     .pi2   = _MM256_SET1_PS8(0x1.777a5cp-24),
-     .pi3   = _MM256_SET1_PS8(0x1.ee59dap-49),
-     .invpi = _MM256_SET1_PS8(0x1.45f306p-2),
-     .shift = _MM256_SET1_PS8(0x1.8p23),
-     /*
-      * Polynomial coefficients obtained using Remez algorithm from Sollya
-      */
-     .poly_sinf = {
-         _MM256_SET1_PS8(0x1.p0),
-         _MM256_SET1_PS8(-0x1.555548p-3),
-         _MM256_SET1_PS8(0x1.110e7cp-7),
-         _MM256_SET1_PS8(-0x1.9f6446p-13),
-         _MM256_SET1_PS8(0x1.5d38b6p-19)
-     },
-};
-
-
-#define V8_SINF_PI1       v8_sinf_data.pi1
-#define V8_SINF_PI2       v8_sinf_data.pi2
-#define V8_SINF_PI3       v8_sinf_data.pi3
-#define V8_SINF_INVPI     v8_sinf_data.invpi
-#define ALM_SHIFT_SP      v8_sinf_data.shift
-#define V8_SINF_ARG_MAX   v8_sinf_data.max_arg
-#define ALM_SIGN_MASK32   v8_sinf_data.mask32
-
-#define C1  v8_sinf_data.poly_sinf[0]
-#define C3  v8_sinf_data.poly_sinf[1]
-#define C5  v8_sinf_data.poly_sinf[2]
-#define C7  v8_sinf_data.poly_sinf[3]
-#define C9  v8_sinf_data.poly_sinf[4]
-
-
-static inline v_f32x8_t
-sinf_specialcase(v_f32x8_t _x,
-                 v_f32x8_t result,
-                 v_u32x8_t cond)
+static inline __m256
+sinf_c(float x)
 {
+    return _mm256_set1_ps(x);
+}
 
-    return call_v8_f32(ALM_PROTO_OPT(sinf), _x, result, cond);
+static inline __m256
+sinf_fma8(__m256 a, __m256 b, __m256 d)
+{
+    return _mm256_fmadd_ps(a, b, d);
+}
 
+static inline __m256d
+sin_f64_4(__m256d x)
+{
+    const __m256d invpi = _mm256_set1_pd(0.31830988618379067154);
+    const __m256d magic = _mm256_set1_pd(0x1.8p52);
+    const __m256d pi1   = _mm256_set1_pd(-3.1415926535897931160e+00);
+    const __m256d pi2   = _mm256_set1_pd(-1.2246467991473531772e-16);
+
+    const __m256d idx = _mm256_fmadd_pd(x, invpi, magic);
+    const __m256d n   = _mm256_sub_pd(idx, magic);
+    __m256d r         = _mm256_fmadd_pd(n, pi1, x);
+    r                 = _mm256_fmadd_pd(n, pi2, r);
+
+    const __m256d z    = _mm256_mul_pd(r, r);
+    const __m256d p    = _mm256_fmadd_pd(_mm256_set1_pd( 8.33301855357311549e-03), z,
+                                         _mm256_set1_pd(-1.66666572699356724e-01));
+    const __m256d q    = _mm256_fmadd_pd(_mm256_set1_pd( 2.59983053702040608e-06), z,
+                                         _mm256_set1_pd(-1.98065859015858020e-04));
+    const __m256d corr = _mm256_fmadd_pd(q, _mm256_mul_pd(z, z), p);
+    const __m256d y    = _mm256_fmadd_pd(_mm256_mul_pd(r, z), corr, r);
+
+    const __m256d parity = _mm256_castsi256_pd(_mm256_slli_epi64(_mm256_castpd_si256(idx), 63));
+    return _mm256_xor_pd(y, parity);
+}
+
+static __attribute__((noinline, cold)) __m256
+sinf_fallback_f64_or_scalar(__m256 x)
+{
+    const __m256 abs_x   = _mm256_and_ps(x, _mm256_castsi256_ps(_mm256_set1_epi32(0x7fffffff)));
+    const __m256 too_big = _mm256_cmp_ps(abs_x, sinf_c(0x1p27f), _CMP_NLE_UQ);
+
+    if (unlikely(!_mm256_testz_ps(too_big, too_big))) {
+        _Alignas(32) float in[8], out[8];
+        _mm256_store_ps(in, x);
+        for (int i = 0; i < 8; i++) {
+            out[i] = ALM_PROTO_OPT(sinf)(in[i]);
+        }
+        return _mm256_load_ps(out);
+    }
+
+    const __m256 neg_zero_fix = _mm256_and_ps(x, _mm256_cmp_ps(x, _mm256_setzero_ps(), _CMP_EQ_OQ));
+    const __m256d lo = sin_f64_4(_mm256_cvtps_pd(_mm256_castps256_ps128(x)));
+    const __m256d hi = sin_f64_4(_mm256_cvtps_pd(_mm256_extractf128_ps(x, 1)));
+    const __m128 slo = _mm256_cvtpd_ps(lo);
+    const __m128 shi = _mm256_cvtpd_ps(hi);
+    const __m256 res = _mm256_insertf128_ps(_mm256_castps128_ps256(slo), shi, 1);
+    return _mm256_or_ps(res, neg_zero_fix);
 }
 
 v_f32x8_t
-ALM_PROTO_OPT(vrs8_sinf)(v_f32x8_t x)
+ALM_PROTO_OPT(vrs8_sinf)(v_f32x8_t _x)
 {
+    const __m256 x = (__m256)_x;
 
-    v_f32x8_t r, F, poly, result;
-
-    v_u32x8_t n;
-
-    v_u32x8_t sign;
-
-    v_u32x8_t ux = as_v8_u32_f32(x);
-
-    sign = ux & ~ALM_SIGN_MASK32;
-
-    v_u32x8_t cmp = (ux & ALM_SIGN_MASK32) > (V8_SINF_ARG_MAX);
-
-    r  = as_v8_f32_u32(ux & ALM_SIGN_MASK32);
-
-    v_f32x8_t dn =  r * V8_SINF_INVPI + ALM_SHIFT_SP;
-
-    n = as_v8_u32_f32(dn);
-
-    dn -= ALM_SHIFT_SP;
-
-    F = r + dn * V8_SINF_PI1;
-
-    F = F + dn * V8_SINF_PI2;
-
-    F = F + dn * V8_SINF_PI3;
-
-    v_u32x8_t odd =  n << 31;
-
-    /*
-     *  Calculate the polynomial approximation x*(1+C1*x^2+C2*x^4+C3*x^6+C4*x^8)
-     *
-     */
-
-    poly = POLY_EVAL_ODD_9(F, C1, C3, C5, C7, C9);
-
-    result = as_v8_f32_u32(as_v8_u32_f32(poly) ^ sign ^ odd);
-
-    if(unlikely(any_v8_u32_loop(cmp))) {
-
-        return sinf_specialcase(x, result, cmp);
-
+    const __m256 abs_x = _mm256_and_ps(x, _mm256_castsi256_ps(_mm256_set1_epi32(0x7fffffff)));
+    const __m256 oob   = _mm256_cmp_ps(abs_x, sinf_c(0x1p20f), _CMP_NLE_UQ);
+    if (unlikely(!_mm256_testz_ps(oob, oob))) {
+        return (v_f32x8_t)sinf_fallback_f64_or_scalar(x);
     }
 
-    return result;
+    const __m256 neg_zero_fix = _mm256_and_ps(x, _mm256_cmp_ps(x, _mm256_setzero_ps(), _CMP_EQ_OQ));
+
+    const __m256 index = sinf_fma8(x, sinf_c(0x1.45f306p-2f), sinf_c(0x1.8p23f));
+    const __m256 n     = _mm256_sub_ps(index, sinf_c(0x1.8p23f));
+
+    __m256 r = sinf_fma8(n, sinf_c(-0x1.921fb6p1f), x);
+    r        = sinf_fma8(n, sinf_c( 0x1.777a5cp-24f), r);
+    r        = sinf_fma8(n, sinf_c( 0x1.ee59dap-49f), r);
+
+    const __m256 z = _mm256_mul_ps(r, r);
+    __m256 poly    = sinf_fma8(sinf_c(0x1.5d38b6p-19f), z, sinf_c(-0x1.9f6446p-13f));
+    poly           = sinf_fma8(poly, z, sinf_c(0x1.110e7cp-7f));
+    poly           = sinf_fma8(poly, z, sinf_c(-0x1.555548p-3f));
+    const __m256 y = sinf_fma8(_mm256_mul_ps(r, z), poly, r);
+
+    const __m256 parity = _mm256_castsi256_ps(_mm256_slli_epi32(_mm256_castps_si256(index), 31));
+
+    return (v_f32x8_t)_mm256_xor_ps(y, _mm256_or_ps(parity, neg_zero_fix));
 }

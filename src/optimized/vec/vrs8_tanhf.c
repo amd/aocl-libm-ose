@@ -62,7 +62,7 @@ static struct
     v_u32x8_t arg_max, sign_mask, small_arg;
     v_f64x4_t cn[8], cd[8];
 } v8_tanhf_data = {
-    .arg_max = _MM256_SET1_I32(0x41102cb3u),
+    .arg_max = _MM256_SET1_I32(0x41102cb4u),
     .sign_mask = _MM256_SET1_I32(0x7FFFFFFF),
     .small_arg = _MM256_SET1_I32(0x39000000),
     .cn = {
@@ -128,9 +128,10 @@ ALM_PROTO_OPT(vrs8_tanhf)(v_f32x8_t x)
     /* Get absolute value of input argument */
     ux = ux & V8_TANHF_SIGN_MASK;
 
-    /* Check for special cases */
-    v_u32x8_t cond = ux >= V8_TANHF_ARG_MAX;
-    cond |= ux <= V8_TANHF_SMALL_ARG;
+    /* Check for special cases (|x| >= 9.01091385f or |x| <= 2^-13) */
+    v_u32x8_t c_sat = ux >= V8_TANHF_ARG_MAX;
+    v_u32x8_t c_small = ux <= V8_TANHF_SMALL_ARG;
+    v_u32x8_t cond = c_sat | c_small;
 
     /* Approximate tanhf using ratio of two polynomials of degree 8 */
     v_f32x4_t x1 = _mm256_extractf128_ps(x, 0);
@@ -170,11 +171,22 @@ ALM_PROTO_OPT(vrs8_tanhf)(v_f32x8_t x)
     v_f32x8_t result = _mm256_setr_m128(_mm256_cvtpd_ps(r1), _mm256_cvtpd_ps(r2));
     ;
 
-    /* If any of the input values are greater than ARG_MAX or smaller than SMALL_ARG,
-     * call scalar tanhf
+    /* Handle finite saturation (|x| >= 9.01091385f -> +/-1.0f), +/-Inf,
+     * small normal arguments (|x| <= 2^-13 -> x), and +/-0.0f branchlessly in SIMD.
+     * Fall back to scalar tanhf() only when a lane is NaN or a nonzero subnormal.
      */
-    if (unlikely(any_v8_u32_loop(cond)))
-        result = tanhf_specialcase(x, result, cond, sign);
+    if (unlikely(any_v8_u32_loop(cond))) {
+        v_f32x8_t signed_one = as_v8_f32_u32(sign | _MM256_SET1_I32(0x3F800000u));
+        result = _mm256_blendv_ps(result, signed_one, as_v8_f32_u32(c_sat));
+        result = _mm256_blendv_ps(result, x, as_v8_f32_u32(c_small));
+
+        v_u32x8_t is_nan = ux > _MM256_SET1_I32(0x7F800000u);
+        v_u32x8_t is_sub_nz = (ux > _MM256_SET1_I32(0)) & (ux < _MM256_SET1_I32(0x00800000u));
+        v_u32x8_t special = is_nan | is_sub_nz;
+        if (unlikely(any_v8_u32_loop(special))) {
+            result = tanhf_specialcase(x, result, special, sign);
+        }
+    }
 
     return result;
 }
